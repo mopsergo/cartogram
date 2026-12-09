@@ -1,8 +1,8 @@
 /**
  * Farbskalen und Normalisierung (Plan §8).
  *
- * Farbe: per_capita_energy_consumption (Standard), sequenzielle
- * Skala Plasma (wie im Bassogram-Prototyp), umschaltbar auf weitere
+ * Farbe: per_capita_energy_consumption (Standard), Farbskala Turbo
+ * (Plasma wie im Bassogram-Prototyp wählbar), umschaltbar auf weitere
  * Farbskalen und Transformationen. Die Legende zeigt die tatsächlichen
  * Einheiten.
  */
@@ -51,7 +51,7 @@ export const COLORMAPS: Record<string, { label: string; stops: Rgb[] }> = {
     [87, 87, 87], [57, 57, 57], [27, 27, 27], [0, 0, 0]] },
 };
 
-export const DEFAULT_COLORMAP = "plasma";
+export const DEFAULT_COLORMAP = "turbo";
 
 /** Aktive Rampe (für Legende, PNG-Export und rampColor) */
 let ramp: Rgb[] = COLORMAPS[DEFAULT_COLORMAP].stops;

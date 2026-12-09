@@ -43,7 +43,14 @@ export class App {
   private mode: ViewMode = "extruded";
   private metric: number = VALUE.per_capita_energy_consumption;
   /** Transformation der Farbskala (alle Kennzahlen gemeinsam) */
-  private colorTransform: ColorTransform = "sqrt";
+  private colorTransform: ColorTransform = "linear";
+  /** Farbskala pro Jahr (Minimum..Maximum des angezeigten Jahres,
+   *  Standard) oder global (gleiche Skala über alle Jahre) */
+  private colorNormalization: "perYear" | "global" = "perYear";
+  /** Skala des angezeigten Jahres (pro-Jahr-Modus), je Frame gesetzt */
+  private yearScale = new ValueScale(0, 1, "linear");
+  /** min|max der zuletzt in die Legende geschriebenen Jahres-Skala */
+  private yearScaleKey = "";
   private heightEnabled = true;
   private heightNormalization: "perYear" | "global" = "perYear";
   private ghostVisible = true;
@@ -79,7 +86,7 @@ export class App {
   private heightMetric: number;
   /** Höhen-Transformation: Wurzel (kleine Werte betont, Standard),
    *  linear (proportional) oder Quadrat (Spitzenwerte differenzieren) */
-  private heightTransform: "sqrt" | "linear" | "square" = "sqrt";
+  private heightTransform: "sqrt" | "linear" | "square" = "linear";
   private worldWidth: number;
   private lastFrameKey = "";
   private legend: Legend;
@@ -299,6 +306,7 @@ export class App {
     const key = `${s.frameA}|${s.frameB}|${s.t.toFixed(5)}|${this.metric}` +
       `|${this.hovered}|${this.selected}|${this.heightEnabled}` +
       `|${this.heightMetric}|${this.heightTransform}|${this.heightNormalization}|${this.mode}` +
+      `|${this.colorNormalization}` +
       `|${this.geoBlend.toFixed(3)}|${this.variant}` +
       `|${this.variantBlend.toFixed(3)}`;
     if (key === this.lastFrameKey) return;
@@ -358,7 +366,8 @@ export class App {
     }
 
     // Farben: Kennzahl-Skala, keine Daten -> Grau, Hervorhebungen
-    const scale = this.scales[this.metric];
+    const scale = this.colorNormalization === "perYear"
+      ? this.updateYearScale(nE) : this.scales[this.metric];
     const rgb: [number, number, number] = [0, 0, 0];
     for (let e = 0; e < nE; e++) {
       const v = this.interpValues[e * 4 + this.metric];
@@ -705,6 +714,18 @@ export class App {
     });
 
     // Farbskala (Rampe), optional umgekehrt
+    // Farbskala pro Jahr (relativ, Standard) oder global (absolut)
+    const colorNormSelect =
+      document.getElementById("colorNormSelect") as HTMLSelectElement;
+    colorNormSelect.value = this.colorNormalization;
+    colorNormSelect.addEventListener("change", () => {
+      this.colorNormalization =
+        colorNormSelect.value === "global" ? "global" : "perYear";
+      this.yearScaleKey = "";
+      this.updateLegend();
+      this.markDirty();
+    });
+
     const colormapSelect = document.getElementById("colormapSelect") as
       HTMLSelectElement;
     const colormapReverse = document.getElementById("colormapReverse") as
@@ -930,8 +951,45 @@ export class App {
   }
 
   private updateLegend(): void {
-    this.legend.update(this.scales[this.metric], this.metric,
-      this.colorTransform);
+    const perYear = this.colorNormalization === "perYear";
+    this.legend.update(perYear ? this.yearScale : this.scales[this.metric],
+      this.metric, this.colorTransform, perYear);
+  }
+
+  /** Farbskala des angezeigten (interpolierten) Jahres: Minimum und
+   *  Maximum der positiven Werte der Farbkennzahl; Pro-Kopf-Ausreißer
+   *  wie bei der globalen Skala am 99. Perzentil gekappt. Schreibt die
+   *  Legende neu, wenn sich die Grenzen ändern (auch für PNG-Export). */
+  private updateYearScale(nE: number): ValueScale {
+    const xs: number[] = [];
+    for (let e = 0; e < nE; e++) {
+      const v = this.interpValues[e * 4 + this.metric];
+      if (Number.isFinite(v) && v > 0) xs.push(v);
+    }
+    const ys = this.yearScale;
+    ys.transform = this.colorTransform;
+    ys.openMax = false;
+    if (xs.length === 0) {
+      ys.min = this.scales[this.metric].min;
+      ys.max = this.scales[this.metric].max;
+    } else {
+      xs.sort((a, b) => a - b);
+      ys.min = xs[0];
+      ys.max = xs[xs.length - 1] > xs[0] ? xs[xs.length - 1] : xs[0] * 1.0001;
+      if (this.metric === VALUE.per_capita_energy_consumption) {
+        const p99 = xs[Math.floor(0.99 * (xs.length - 1))];
+        if (p99 > ys.min && ys.max > 1.5 * p99) {
+          ys.max = p99;
+          ys.openMax = true;
+        }
+      }
+    }
+    const key = `${this.metric}|${ys.min}|${ys.max}|${ys.transform}`;
+    if (key !== this.yearScaleKey) {
+      this.yearScaleKey = key;
+      this.updateLegend();
+    }
+    return ys;
   }
 
   private setMode(mode: ViewMode): void {
@@ -1045,7 +1103,7 @@ export class App {
   /** Kurzbeschreibung der aktuellen Darstellung für Export-Namen
    *  (Ordner/ZIP eines Frame-Satzes): Lauf, Fläche, Farbe + Skala,
    *  Farbskala, Höhe + Skala + Normierung. Nur ASCII, z. B.
-   *  merged_flaeche-bevoelkerung_farbe-prokopf-sqrt_plasma_hoehe-anteil-sqrt-jahr */
+   *  merged_flaeche-bevoelkerung_farbe-prokopf-linear-jahr_turbo_hoehe-anteil-linear-jahr */
   exportDescriptor(): string {
     const metricKeys = ["bevoelkerung", "anteil", "energie", "prokopf"];
     const variantKeys: Record<VariantId, string> = {
@@ -1061,7 +1119,8 @@ export class App {
     return [
       this.run,
       `flaeche-${area}`,
-      `farbe-${metricKeys[this.metric]}-${this.colorTransform}`,
+      `farbe-${metricKeys[this.metric]}-${this.colorTransform}-`
+        + (this.colorNormalization === "global" ? "global" : "jahr"),
       currentColormapName(),
       `hoehe-${height}`,
     ].join("_");

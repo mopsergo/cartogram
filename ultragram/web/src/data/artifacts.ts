@@ -16,7 +16,9 @@
  *     („ursprüngliche Projektion", nur Bevölkerungs-Variante).
  *
  * Gewählt via URL:
- *   ?run=current|owid|merged|merged_europe|merged_europe_norus|legacy
+ *   ?run=current|owid|merged|merged_europe|merged_europe_norus
+ *        |merged_europe_1920|merged_europe_norus_1920|legacy
+ *   (ohne run: merged)
  *   &variant=population|energy|percapita
  */
 import {
@@ -26,7 +28,8 @@ import {
 const BASE = import.meta.env.BASE_URL ?? "/";
 
 export type RunId = "current" | "owid" | "merged" | "merged_europe"
-  | "merged_europe_norus" | "legacy";
+  | "merged_europe_norus" | "merged_europe_1920" | "merged_europe_norus_1920"
+  | "legacy";
 export type VariantId = "population" | "energy" | "percapita";
 
 /** run -> Basisordner, Variante -> Unterordner (Export-VARIANT_DIRS) */
@@ -36,6 +39,8 @@ const RUN_DIRS: Record<RunId, string> = {
   merged: "cartogram/merged/v1",
   merged_europe: "cartogram/merged_europe/v1",
   merged_europe_norus: "cartogram/merged_europe_norus/v1",
+  merged_europe_1920: "cartogram/merged_europe_1920/v1",
+  merged_europe_norus_1920: "cartogram/merged_europe_norus_1920/v1",
   legacy: "cartogram/v0",
 };
 /** Basisordner der Flächen-Varianten je Lauf (legacy: keine) */
@@ -45,6 +50,8 @@ const VARIANT_BASES: Partial<Record<RunId, string>> = {
   merged: "cartogram/merged",
   merged_europe: "cartogram/merged_europe",
   merged_europe_norus: "cartogram/merged_europe_norus",
+  merged_europe_1920: "cartogram/merged_europe_1920",
+  merged_europe_norus_1920: "cartogram/merged_europe_norus_1920",
 };
 export const VARIANT_DIRS: Record<VariantId, string> = {
   population: "v1",
@@ -60,7 +67,7 @@ export const VARIANT_LABELS: Record<VariantId, string> = {
 function parseRun(): RunId {
   const p = new URLSearchParams(location.search);
   const run = p.get("run");
-  return run !== null && run in RUN_DIRS ? run as RunId : "current";
+  return run !== null && run in RUN_DIRS ? run as RunId : "merged";
 }
 
 function parseVariant(): VariantId {

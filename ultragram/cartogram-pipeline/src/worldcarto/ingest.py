@@ -22,7 +22,10 @@ def load_raw(cfg: PipelineConfig) -> pd.DataFrame:
     missing = [c for c in RAW_COLUMNS if c not in df.columns]
     if missing:
         raise ValidationError(f"Fehlende Spalten in {cfg.raw_csv.name}: {missing}")
-    return df
+    # Profile können einen Teilzeitraum der CSV wählen (z. B. Europa ab
+    # 1920); validate_raw prüft danach, dass er vollständig abgedeckt ist
+    in_range = df["Year"].between(cfg.year_min, cfg.year_max)
+    return df.loc[in_range].reset_index(drop=True)
 
 
 def ensure_other_world(df: pd.DataFrame, registry: EntityRegistry,

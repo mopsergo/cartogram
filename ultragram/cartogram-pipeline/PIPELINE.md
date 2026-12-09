@@ -368,6 +368,35 @@ for d in merged_europe merged_europe_norus; do
 done
 ```
 
+### 3.2d Europa ab 1920 (Teilzeitraum)
+
+`merged_europe_1920` und `merged_europe_norus_1920` entsprechen den
+beiden Europa-Profilen, decken aber nur `data.year_min: 1920` bis
+2025 ab. `ingest.load_raw` schneidet die CSV auf den Jahresbereich des
+Profils; `validate_raw` prüft danach wie bisher, dass er vollständig
+abgedeckt ist.
+
+Region, Mesh und die Ziele je Jahr sind identisch mit den 1820er-
+Läufen. Die gelösten Frames lassen sich daher übernehmen, `solve` löst
+dann nichts neu:
+
+```bash
+for r in merged_europe merged_europe_norus; do
+  mkdir -p build-cache/${r}_1920
+  cp -r build-cache/$r/frames build-cache/${r}_1920/
+done
+for d in merged_europe_1920 merged_europe_norus_1920; do
+  python3 -m worldcarto.cli --dataset $d ingest
+  python3 -m worldcarto.cli --dataset $d mesh
+  for m in world_share energy_consumption per_capita_energy_consumption; do
+    python3 -m worldcarto.cli --dataset $d solve  --metric $m
+    python3 -m worldcarto.cli --dataset $d export --metric $m
+  done
+done
+```
+
+Webapp: `?run=merged_europe_1920` bzw. `?run=merged_europe_norus_1920`.
+
 ### 3.3 Nach Änderungen – was muss neu laufen?
 
 | Änderung | nötig |

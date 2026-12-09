@@ -36,7 +36,8 @@ export class Legend {
     ctx.fillRect(0, 0, w, h);
   }
 
-  update(scale: ValueScale, component: number, transform: string): void {
+  update(scale: ValueScale, component: number, transform: string,
+         perYear = false): void {
     this.drawRamp();
     const fmt = (v: number) => {
       if (component === 1) {
@@ -65,7 +66,8 @@ export class Legend {
       log: "logarithmische Skala",
     };
     const title = names[component] ?? "Wert";
-    const note = `${tNames[transform] ?? transform} · Grau = keine Daten`;
+    const note = `${tNames[transform] ?? transform}` +
+      `${perYear ? " pro Jahr" : ""} · Grau = keine Daten`;
     this.captionEl.textContent = `${title} · ${note}`;
     this.info = { title, note, min, mid, max, ramp: currentRamp() };
   }
