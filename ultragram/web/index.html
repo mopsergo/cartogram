@@ -196,6 +196,8 @@
         <option value="merged">Kombiniert 1820–2025 (Malanima, ab 1965 OWID)</option>
         <option value="merged_europe">Europa 1820–2025 (kombiniert, mit Russland)</option>
         <option value="merged_europe_norus">Europa 1820–2025 (kombiniert, ohne Russland)</option>
+        <option value="merged_europe_1920">Europa 1920–2025 (kombiniert, mit Russland)</option>
+        <option value="merged_europe_norus_1920">Europa 1920–2025 (kombiniert, ohne Russland)</option>
         <option value="legacy">Original (Commit, 16 h)</option>
       </select>
     </div>
@@ -218,10 +220,15 @@
       </select>
       <select id="colorScaleSelect"
         title="Transformation der Farbskala – die Skala beginnt am Datenminimum; Wurzel spreizt kleine Werte, Linear zeigt Verhältnisse proportional, Quadrat spreizt große Werte, Log spreizt über Größenordnungen">
-        <option value="sqrt" selected>Wurzel (kleine Werte betont)</option>
-        <option value="linear">Linear (proportional)</option>
+        <option value="sqrt">Wurzel (kleine Werte betont)</option>
+        <option value="linear" selected>Linear (proportional)</option>
         <option value="square">Quadrat (Spitzen differenzieren)</option>
         <option value="log">Logarithmus</option>
+      </select>
+      <select id="colorNormSelect"
+        title="Normalisierung der Farbskala: pro Jahr (Skala reicht von Minimum bis Maximum des angezeigten Jahres) oder global (gleiche Skala für alle Jahre)">
+        <option value="perYear" selected>Pro Jahr (relativ)</option>
+        <option value="global">Global (absolut)</option>
       </select>
       <select id="colormapSelect" title="Farbskala (von niedrig nach hoch)"></select>
       <label class="toggle"><input type="checkbox" id="colormapReverse" />
@@ -239,8 +246,8 @@
       </select>
       <select id="heightScaleSelect"
         title="Höhentransformation – Skala gegen das Normalisierungs-Maximum (per Jahr oder global)">
-        <option value="sqrt" selected>Wurzel (kleine Werte betont)</option>
-        <option value="linear">Linear (proportional)</option>
+        <option value="sqrt">Wurzel (kleine Werte betont)</option>
+        <option value="linear" selected>Linear (proportional)</option>
         <option value="square">Quadrat (Spitzen differenzieren)</option>
       </select>
       <select id="heightNormSelect"
