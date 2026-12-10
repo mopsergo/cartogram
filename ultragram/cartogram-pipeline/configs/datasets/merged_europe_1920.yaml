@@ -1,0 +1,45 @@
+# =====================================================================
+# Datensatz-Profil „merged_europe_1920" (kombinierter Lauf, nur Europa
+# inkl. Russland, 1920–2025)
+# ---------------------------------------------------------------------
+# Daten wie configs/datasets/merged.yaml (Malanima bis 1964, ab 1965
+# OWID), aber nur die Entitäten der Makroregionen Westeuropa (WE) und
+# Osteuropa (EE) des Datensatzes – 38 Länder inkl. Russland (ganz, bis
+# Tschukotka). Türkei/Zypern zählen im Datensatz zum Nahen Osten, der
+# Kaukasus zu Asien. Keine Restliche Welt; Kleinstaaten ohne eigene
+# Geometrie (Malta, Andorra, Monaco, …) fallen heraus.
+#
+# Gleiche Region und Daten wie configs/datasets/merged_europe.yaml, aber nur die
+# Jahre 1920–2025 (ingest schneidet die CSV auf data.year_min/year_max).
+# Mesh und Ziele je Jahr sind identisch: gelöste Frames lassen sich aus
+# build-cache/merged_europe übernehmen (PIPELINE.md §3.2d).
+#
+# Bevölkerungsanteil = Anteil an der Bevölkerung dieser Länder; die
+# Energie-Varianten normieren auf deren Summe. Das Solver-Gitter deckt
+# Europa + Rand statt der ganzen Erde ab (feinere Zellen).
+# Aktivieren: PYTHONPATH=src python -m worldcarto.cli --dataset merged_europe_1920 <command>
+# =====================================================================
+
+paths:
+  raw_csv: data/raw/merged_population_energy_1820_2025.csv
+  intermediate: data/intermediate/merged_europe_1920
+  build_cache: build-cache/merged_europe_1920
+  dist: dist/merged_europe_1920
+  web_public: ../web/public/cartogram/merged_europe_1920
+
+data:
+  year_min: 1920
+  year_max: 2025
+
+region:
+  id: europe
+  label: Europa
+  macroareas: [WE, EE]
+  exclude_entities: []
+  domain_padding: 0.3
+  # Polygon-Teile außerhalb (echte Grad, über den Antimeridian bis
+  # Tschukotka) entfallen – v. a. Französisch-Guayana bei Frankreich
+  parts_bbox: [-30, 30, -168.5, 85]
+
+temporal:
+  test_years: [1920, 1964, 1965, 2000, 2025]
