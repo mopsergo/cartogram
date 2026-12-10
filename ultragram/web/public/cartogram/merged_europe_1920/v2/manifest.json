@@ -1,0 +1,1553 @@
+{
+ "format": "ultragram.cartogram.v1",
+ "artifact_version": "v2",
+ "target_metric": "energy_consumption",
+ "target_metric_label": "Gesamtenergie",
+ "lon_offset_deg": 11.5,
+ "region": {
+  "id": "europe",
+  "label": "Europa",
+  "macroareas": [
+   "WE",
+   "EE"
+  ],
+  "exclude_entities": []
+ },
+ "data_version": "1.0.0",
+ "generated_utc": "2026-12-09T15:00:53.319492+00:00",
+ "years": {
+  "data_range": [
+   1920,
+   2025
+  ],
+  "frames": [
+   {
+    "index": 0,
+    "year": 1920,
+    "intermediate": false
+   },
+   {
+    "index": 1,
+    "year": 1921,
+    "intermediate": false
+   },
+   {
+    "index": 2,
+    "year": 1922,
+    "intermediate": false
+   },
+   {
+    "index": 3,
+    "year": 1923,
+    "intermediate": false
+   },
+   {
+    "index": 4,
+    "year": 1924,
+    "intermediate": false
+   },
+   {
+    "index": 5,
+    "year": 1925,
+    "intermediate": false
+   },
+   {
+    "index": 6,
+    "year": 1926,
+    "intermediate": false
+   },
+   {
+    "index": 7,
+    "year": 1927,
+    "intermediate": false
+   },
+   {
+    "index": 8,
+    "year": 1928,
+    "intermediate": false
+   },
+   {
+    "index": 9,
+    "year": 1929,
+    "intermediate": false
+   },
+   {
+    "index": 10,
+    "year": 1930,
+    "intermediate": false
+   },
+   {
+    "index": 11,
+    "year": 1931,
+    "intermediate": false
+   },
+   {
+    "index": 12,
+    "year": 1932,
+    "intermediate": false
+   },
+   {
+    "index": 13,
+    "year": 1933,
+    "intermediate": false
+   },
+   {
+    "index": 14,
+    "year": 1934,
+    "intermediate": false
+   },
+   {
+    "index": 15,
+    "year": 1935,
+    "intermediate": false
+   },
+   {
+    "index": 16,
+    "year": 1936,
+    "intermediate": false
+   },
+   {
+    "index": 17,
+    "year": 1937,
+    "intermediate": false
+   },
+   {
+    "index": 18,
+    "year": 1938,
+    "intermediate": false
+   },
+   {
+    "index": 19,
+    "year": 1939,
+    "intermediate": false
+   },
+   {
+    "index": 20,
+    "year": 1940,
+    "intermediate": false
+   },
+   {
+    "index": 21,
+    "year": 1941,
+    "intermediate": false
+   },
+   {
+    "index": 22,
+    "year": 1942,
+    "intermediate": false
+   },
+   {
+    "index": 23,
+    "year": 1943,
+    "intermediate": false
+   },
+   {
+    "index": 24,
+    "year": 1944,
+    "intermediate": false
+   },
+   {
+    "index": 25,
+    "year": 1945,
+    "intermediate": false
+   },
+   {
+    "index": 26,
+    "year": 1946,
+    "intermediate": false
+   },
+   {
+    "index": 27,
+    "year": 1947,
+    "intermediate": false
+   },
+   {
+    "index": 28,
+    "year": 1948,
+    "intermediate": false
+   },
+   {
+    "index": 29,
+    "year": 1949,
+    "intermediate": false
+   },
+   {
+    "index": 30,
+    "year": 1950,
+    "intermediate": false
+   },
+   {
+    "index": 31,
+    "year": 1951,
+    "intermediate": false
+   },
+   {
+    "index": 32,
+    "year": 1952,
+    "intermediate": false
+   },
+   {
+    "index": 33,
+    "year": 1953,
+    "intermediate": false
+   },
+   {
+    "index": 34,
+    "year": 1954,
+    "intermediate": false
+   },
+   {
+    "index": 35,
+    "year": 1955,
+    "intermediate": false
+   },
+   {
+    "index": 36,
+    "year": 1956,
+    "intermediate": false
+   },
+   {
+    "index": 37,
+    "year": 1957,
+    "intermediate": false
+   },
+   {
+    "index": 38,
+    "year": 1958,
+    "intermediate": false
+   },
+   {
+    "index": 39,
+    "year": 1959,
+    "intermediate": false
+   },
+   {
+    "index": 40,
+    "year": 1960,
+    "intermediate": false
+   },
+   {
+    "index": 41,
+    "year": 1961,
+    "intermediate": false
+   },
+   {
+    "index": 42,
+    "year": 1962,
+    "intermediate": false
+   },
+   {
+    "index": 43,
+    "year": 1963,
+    "intermediate": false
+   },
+   {
+    "index": 44,
+    "year": 1964,
+    "intermediate": false
+   },
+   {
+    "index": 45,
+    "year": 1965,
+    "intermediate": false
+   },
+   {
+    "index": 46,
+    "year": 1966,
+    "intermediate": false
+   },
+   {
+    "index": 47,
+    "year": 1967,
+    "intermediate": false
+   },
+   {
+    "index": 48,
+    "year": 1968,
+    "intermediate": false
+   },
+   {
+    "index": 49,
+    "year": 1969,
+    "intermediate": false
+   },
+   {
+    "index": 50,
+    "year": 1970,
+    "intermediate": false
+   },
+   {
+    "index": 51,
+    "year": 1971,
+    "intermediate": false
+   },
+   {
+    "index": 52,
+    "year": 1972,
+    "intermediate": false
+   },
+   {
+    "index": 53,
+    "year": 1973,
+    "intermediate": false
+   },
+   {
+    "index": 54,
+    "year": 1974,
+    "intermediate": false
+   },
+   {
+    "index": 55,
+    "year": 1975,
+    "intermediate": false
+   },
+   {
+    "index": 56,
+    "year": 1976,
+    "intermediate": false
+   },
+   {
+    "index": 57,
+    "year": 1977,
+    "intermediate": false
+   },
+   {
+    "index": 58,
+    "year": 1978,
+    "intermediate": false
+   },
+   {
+    "index": 59,
+    "year": 1979,
+    "intermediate": false
+   },
+   {
+    "index": 60,
+    "year": 1980,
+    "intermediate": false
+   },
+   {
+    "index": 61,
+    "year": 1981,
+    "intermediate": false
+   },
+   {
+    "index": 62,
+    "year": 1982,
+    "intermediate": false
+   },
+   {
+    "index": 63,
+    "year": 1983,
+    "intermediate": false
+   },
+   {
+    "index": 64,
+    "year": 1984,
+    "intermediate": false
+   },
+   {
+    "index": 65,
+    "year": 1985,
+    "intermediate": false
+   },
+   {
+    "index": 66,
+    "year": 1986,
+    "intermediate": false
+   },
+   {
+    "index": 67,
+    "year": 1987,
+    "intermediate": false
+   },
+   {
+    "index": 68,
+    "year": 1988,
+    "intermediate": false
+   },
+   {
+    "index": 69,
+    "year": 1989,
+    "intermediate": false
+   },
+   {
+    "index": 70,
+    "year": 1990,
+    "intermediate": false
+   },
+   {
+    "index": 71,
+    "year": 1991,
+    "intermediate": false
+   },
+   {
+    "index": 72,
+    "year": 1992,
+    "intermediate": false
+   },
+   {
+    "index": 73,
+    "year": 1993,
+    "intermediate": false
+   },
+   {
+    "index": 74,
+    "year": 1994,
+    "intermediate": false
+   },
+   {
+    "index": 75,
+    "year": 1995,
+    "intermediate": false
+   },
+   {
+    "index": 76,
+    "year": 1996,
+    "intermediate": false
+   },
+   {
+    "index": 77,
+    "year": 1997,
+    "intermediate": false
+   },
+   {
+    "index": 78,
+    "year": 1998,
+    "intermediate": false
+   },
+   {
+    "index": 79,
+    "year": 1999,
+    "intermediate": false
+   },
+   {
+    "index": 80,
+    "year": 2000,
+    "intermediate": false
+   },
+   {
+    "index": 81,
+    "year": 2001,
+    "intermediate": false
+   },
+   {
+    "index": 82,
+    "year": 2002,
+    "intermediate": false
+   },
+   {
+    "index": 83,
+    "year": 2003,
+    "intermediate": false
+   },
+   {
+    "index": 84,
+    "year": 2004,
+    "intermediate": false
+   },
+   {
+    "index": 85,
+    "year": 2005,
+    "intermediate": false
+   },
+   {
+    "index": 86,
+    "year": 2006,
+    "intermediate": false
+   },
+   {
+    "index": 87,
+    "year": 2007,
+    "intermediate": false
+   },
+   {
+    "index": 88,
+    "year": 2008,
+    "intermediate": false
+   },
+   {
+    "index": 89,
+    "year": 2009,
+    "intermediate": false
+   },
+   {
+    "index": 90,
+    "year": 2010,
+    "intermediate": false
+   },
+   {
+    "index": 91,
+    "year": 2011,
+    "intermediate": false
+   },
+   {
+    "index": 92,
+    "year": 2012,
+    "intermediate": false
+   },
+   {
+    "index": 93,
+    "year": 2013,
+    "intermediate": false
+   },
+   {
+    "index": 94,
+    "year": 2014,
+    "intermediate": false
+   },
+   {
+    "index": 95,
+    "year": 2015,
+    "intermediate": false
+   },
+   {
+    "index": 96,
+    "year": 2016,
+    "intermediate": false
+   },
+   {
+    "index": 97,
+    "year": 2017,
+    "intermediate": false
+   },
+   {
+    "index": 98,
+    "year": 2018,
+    "intermediate": false
+   },
+   {
+    "index": 99,
+    "year": 2019,
+    "intermediate": false
+   },
+   {
+    "index": 100,
+    "year": 2020,
+    "intermediate": false
+   },
+   {
+    "index": 101,
+    "year": 2021,
+    "intermediate": false
+   },
+   {
+    "index": 102,
+    "year": 2022,
+    "intermediate": false
+   },
+   {
+    "index": 103,
+    "year": 2023,
+    "intermediate": false
+   },
+   {
+    "index": 104,
+    "year": 2024,
+    "intermediate": false
+   },
+   {
+    "index": 105,
+    "year": 2025,
+    "intermediate": false
+   }
+  ]
+ },
+ "dimensions": {
+  "num_frames": 106,
+  "num_entities": 38,
+  "num_vertices": 1414,
+  "num_triangles": 1798,
+  "num_rings": 60
+ },
+ "arrays": {
+  "positions": {
+   "file": "positions.f32",
+   "dtype": "<f4",
+   "shape": [
+    106,
+    1414,
+    2
+   ]
+  },
+  "values": {
+   "file": "values.f32",
+   "dtype": "<f4",
+   "shape": [
+    106,
+    38,
+    4
+   ],
+   "components": [
+    "population",
+    "world_share",
+    "energy_consumption",
+    "per_capita_energy_consumption"
+   ],
+   "nan": "keine Daten"
+  },
+  "labels": {
+   "file": "labels.f32",
+   "dtype": "<f4",
+   "shape": [
+    106,
+    38,
+    2
+   ]
+  },
+  "indices": {
+   "file": "indices.u32",
+   "dtype": "<u4",
+   "shape": [
+    1798,
+    3
+   ]
+  },
+  "surface_vertex_to_canonical": {
+   "file": "surface_vertex_to_canonical.u32",
+   "dtype": "<u4",
+   "shape": [
+    1414
+   ],
+   "note": "Identität – Dreiecke nutzen direkt kanonische IDs"
+  },
+  "region_draw_ranges": {
+   "file": "region_draw_ranges.u32",
+   "dtype": "<u4",
+   "shape": [
+    38,
+    2
+   ],
+   "components": [
+    "start_triangle",
+    "count"
+   ]
+  },
+  "boundary_rings": {
+   "file": "boundary_rings.u32",
+   "dtype": "<u4",
+   "layout": "[numRings] dann je Ring [owner_entity, num_vertices, is_hole, v0..v{n-1}]"
+  },
+  "triangle_ring": {
+   "file": "triangle_ring.u32",
+   "dtype": "<u4",
+   "shape": [
+    1798
+   ],
+   "note": "Exterior-Ring-Index je Dreieck – mit ring_names.json zeigt Tooltip/Panel das konkrete Land (Natural-Earth-Länder der Restliche-Welt-Entität)"
+  },
+  "ring_names": {
+   "file": "ring_names.json",
+   "note": "Ländername je Ring (null = Entitätsname verwenden); ältere Läufe ohne diese Datei fallen darauf zurück"
+  },
+  "flags": {
+   "file": "flags.u8",
+   "dtype": "<u1",
+   "shape": [
+    38
+   ],
+   "bits": {
+    "0": "is_other_world",
+    "1": "historical_aggregate"
+   }
+  },
+  "positions_original": {
+   "file": "positions_original.f32",
+   "dtype": "<f4",
+   "shape": [
+    1414,
+    2
+   ],
+   "note": "unverzerrte Equal-Earth-Basis (Ghost-Ebene)"
+  },
+  "vertices_lonlat": {
+   "file": "vertices_lonlat.f32",
+   "dtype": "<f4",
+   "shape": [
+    1414,
+    2
+   ],
+   "note": "unverzerrte Längen-/Breitengrade (Reference Globe)"
+  }
+ },
+ "crs": {
+  "name": "Equal Earth",
+  "epsg": 8857,
+  "units": "meters",
+  "note": "flächentreue Pseudozylinderprojektion (Plan §5.3)"
+ },
+ "units": {
+  "population": "Personen",
+  "world_share": "Anteil an der Bevölkerung der Region Europa (0..1)",
+  "energy_consumption": "Mtoe",
+  "per_capita_energy_consumption": "kWh pro Kopf",
+  "positions": "Meter (Equal Earth)"
+ },
+ "scales": {
+  "area": {
+   "metric": "energy_consumption",
+   "label": "Gesamtenergie",
+   "note": "Fläche = Anteil an der gewählten Zielkennzahl (data.target_metric); Entitäten ohne Wert dieser Kennzahl sind passiv und behalten näherungsweise ihre Fläche"
+  },
+  "color": {
+   "metric": "per_capita_energy_consumption",
+   "transform": "linear",
+   "ramp": "plasma_r",
+   "available_metrics": [
+    "per_capita_energy_consumption",
+    "energy_consumption",
+    "population",
+    "world_share"
+   ],
+   "value_ranges": {
+    "population": {
+     "min": 117000.0,
+     "max": 149448433.0
+    },
+    "world_share": {
+     "min": 0.00025380014790094143,
+     "max": 0.20652161780416728
+    },
+    "energy_consumption": {
+     "min": 0.5442121266242476,
+     "max": 857.2254766874394
+    },
+    "per_capita_energy_consumption": {
+     "min": 3554.6,
+     "max": 251017.61
+    }
+   }
+  },
+  "height": {
+   "metric": "per_capita_energy_consumption",
+   "transform": "linear",
+   "max_fraction": 0.09,
+   "global_max": 251017.61,
+   "formula": "height = transform(max(value, 0) / normalization_max) * max_fraction * world_width; normalization_max = year_max (per-year) or global_max (global); transform im Renderer umschaltbar: sqrt (Standard, empfindlich) oder linear"
+  }
+ },
+ "solver": {
+  "chain": [
+   "cartogram_cpp",
+   "carto_flow"
+  ],
+  "per_frame": [
+   {
+    "index": 0,
+    "year": 1920,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03591122133772654
+   },
+   {
+    "index": 1,
+    "year": 1921,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.034286530110857576
+   },
+   {
+    "index": 2,
+    "year": 1922,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03286790411345176
+   },
+   {
+    "index": 3,
+    "year": 1923,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.031728248831958177
+   },
+   {
+    "index": 4,
+    "year": 1924,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.030340110363781998
+   },
+   {
+    "index": 5,
+    "year": 1925,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.029246467831203923
+   },
+   {
+    "index": 6,
+    "year": 1926,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.028415572601486663
+   },
+   {
+    "index": 7,
+    "year": 1927,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.02759005105698103
+   },
+   {
+    "index": 8,
+    "year": 1928,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.02648805434987177
+   },
+   {
+    "index": 9,
+    "year": 1929,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.025808708450593888
+   },
+   {
+    "index": 10,
+    "year": 1930,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.024618052856781036
+   },
+   {
+    "index": 11,
+    "year": 1931,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.02656672393535841
+   },
+   {
+    "index": 12,
+    "year": 1932,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.029093463323630043
+   },
+   {
+    "index": 13,
+    "year": 1933,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.0315799161055664
+   },
+   {
+    "index": 14,
+    "year": 1934,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03376932596576398
+   },
+   {
+    "index": 15,
+    "year": 1935,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.035481282177813385
+   },
+   {
+    "index": 16,
+    "year": 1936,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03833626076251106
+   },
+   {
+    "index": 17,
+    "year": 1937,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.04173345299538091
+   },
+   {
+    "index": 18,
+    "year": 1938,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.04520621602325214
+   },
+   {
+    "index": 19,
+    "year": 1939,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.048413283173939774
+   },
+   {
+    "index": 20,
+    "year": 1940,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.05116013464518706
+   },
+   {
+    "index": 21,
+    "year": 1941,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.048193648694637714
+   },
+   {
+    "index": 22,
+    "year": 1942,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.045289239632060656
+   },
+   {
+    "index": 23,
+    "year": 1943,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.04217614345220841
+   },
+   {
+    "index": 24,
+    "year": 1944,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.039742254478467055
+   },
+   {
+    "index": 25,
+    "year": 1945,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.0367054292038355
+   },
+   {
+    "index": 26,
+    "year": 1946,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.034280488047453164
+   },
+   {
+    "index": 27,
+    "year": 1947,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03139743191710418
+   },
+   {
+    "index": 28,
+    "year": 1948,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.02843222412239429
+   },
+   {
+    "index": 29,
+    "year": 1949,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.024365092431148698
+   },
+   {
+    "index": 30,
+    "year": 1950,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.019990181046071472
+   },
+   {
+    "index": 31,
+    "year": 1951,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.01692696975676573
+   },
+   {
+    "index": 32,
+    "year": 1952,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.013837968694495145
+   },
+   {
+    "index": 33,
+    "year": 1953,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.011479161651851071
+   },
+   {
+    "index": 34,
+    "year": 1954,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.010790866804018947
+   },
+   {
+    "index": 35,
+    "year": 1955,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.009937928541487472
+   },
+   {
+    "index": 36,
+    "year": 1956,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.00895445928436958
+   },
+   {
+    "index": 37,
+    "year": 1957,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.00790298976330914
+   },
+   {
+    "index": 38,
+    "year": 1958,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.007109857700405583
+   },
+   {
+    "index": 39,
+    "year": 1959,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.006491712891340939
+   },
+   {
+    "index": 40,
+    "year": 1960,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.006442020290477421
+   },
+   {
+    "index": 41,
+    "year": 1961,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.0036272017750174335
+   },
+   {
+    "index": 42,
+    "year": 1962,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.002789344088872854
+   },
+   {
+    "index": 43,
+    "year": 1963,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.002580224660081786
+   },
+   {
+    "index": 44,
+    "year": 1964,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.0025259452937224044
+   },
+   {
+    "index": 45,
+    "year": 1965,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.014392229719391116
+   },
+   {
+    "index": 46,
+    "year": 1966,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013344378444656094
+   },
+   {
+    "index": 47,
+    "year": 1967,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013618998038879998
+   },
+   {
+    "index": 48,
+    "year": 1968,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013277117438223853
+   },
+   {
+    "index": 49,
+    "year": 1969,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013179439920304141
+   },
+   {
+    "index": 50,
+    "year": 1970,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.012906759729132945
+   },
+   {
+    "index": 51,
+    "year": 1971,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013726618690853462
+   },
+   {
+    "index": 52,
+    "year": 1972,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013706065740662509
+   },
+   {
+    "index": 53,
+    "year": 1973,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013514160973446522
+   },
+   {
+    "index": 54,
+    "year": 1974,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013906119657088866
+   },
+   {
+    "index": 55,
+    "year": 1975,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013239800913686742
+   },
+   {
+    "index": 56,
+    "year": 1976,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.01377190383764462
+   },
+   {
+    "index": 57,
+    "year": 1977,
+    "candidate": "direct",
+    "iterations": 7,
+    "p90_area_error": 0.00971821349767425
+   },
+   {
+    "index": 58,
+    "year": 1978,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013246972351958397
+   },
+   {
+    "index": 59,
+    "year": 1979,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.013940298240051531
+   },
+   {
+    "index": 60,
+    "year": 1980,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.015485432342171429
+   },
+   {
+    "index": 61,
+    "year": 1981,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.012903555114401343
+   },
+   {
+    "index": 62,
+    "year": 1982,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.011466258214058826
+   },
+   {
+    "index": 63,
+    "year": 1983,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.011540093931984286
+   },
+   {
+    "index": 64,
+    "year": 1984,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.012707341145732784
+   },
+   {
+    "index": 65,
+    "year": 1985,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.028737073602210873
+   },
+   {
+    "index": 66,
+    "year": 1986,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.02974897000786518
+   },
+   {
+    "index": 67,
+    "year": 1987,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.02908694603923742
+   },
+   {
+    "index": 68,
+    "year": 1988,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.02819580417180081
+   },
+   {
+    "index": 69,
+    "year": 1989,
+    "candidate": "direct",
+    "iterations": 6,
+    "p90_area_error": 0.028802303262235766
+   },
+   {
+    "index": 70,
+    "year": 1990,
+    "candidate": "direct",
+    "iterations": 8,
+    "p90_area_error": 0.027296097918482358
+   },
+   {
+    "index": 71,
+    "year": 1991,
+    "candidate": "direct",
+    "iterations": 10,
+    "p90_area_error": 0.029454900672525194
+   },
+   {
+    "index": 72,
+    "year": 1992,
+    "candidate": "direct",
+    "iterations": 13,
+    "p90_area_error": 0.03947044411243115
+   },
+   {
+    "index": 73,
+    "year": 1993,
+    "candidate": "direct",
+    "iterations": 14,
+    "p90_area_error": 0.04338672416119972
+   },
+   {
+    "index": 74,
+    "year": 1994,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.037907333078376265
+   },
+   {
+    "index": 75,
+    "year": 1995,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.029608970350536463
+   },
+   {
+    "index": 76,
+    "year": 1996,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.052004942602000975
+   },
+   {
+    "index": 77,
+    "year": 1997,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.039528277480365775
+   },
+   {
+    "index": 78,
+    "year": 1998,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03740712838527985
+   },
+   {
+    "index": 79,
+    "year": 1999,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.03903097248062158
+   },
+   {
+    "index": 80,
+    "year": 2000,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.01763703033699583
+   },
+   {
+    "index": 81,
+    "year": 2001,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.015182798542770905
+   },
+   {
+    "index": 82,
+    "year": 2002,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.013176245118180037
+   },
+   {
+    "index": 83,
+    "year": 2003,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.015174535989113445
+   },
+   {
+    "index": 84,
+    "year": 2004,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.012210567800369491
+   },
+   {
+    "index": 85,
+    "year": 2005,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.012504662663056321
+   },
+   {
+    "index": 86,
+    "year": 2006,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.01299181057880253
+   },
+   {
+    "index": 87,
+    "year": 2007,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.013078838067302838
+   },
+   {
+    "index": 88,
+    "year": 2008,
+    "candidate": "direct",
+    "iterations": 16,
+    "p90_area_error": 0.010369503841309816
+   },
+   {
+    "index": 89,
+    "year": 2009,
+    "candidate": "direct",
+    "iterations": 13,
+    "p90_area_error": 0.008712259362374544
+   },
+   {
+    "index": 90,
+    "year": 2010,
+    "candidate": "direct",
+    "iterations": 12,
+    "p90_area_error": 0.014946384207111921
+   },
+   {
+    "index": 91,
+    "year": 2011,
+    "candidate": "direct",
+    "iterations": 12,
+    "p90_area_error": 0.015017911850321431
+   },
+   {
+    "index": 92,
+    "year": 2012,
+    "candidate": "direct",
+    "iterations": 12,
+    "p90_area_error": 0.015859756136369526
+   },
+   {
+    "index": 93,
+    "year": 2013,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.020273065065687785
+   },
+   {
+    "index": 94,
+    "year": 2014,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.019041051843473423
+   },
+   {
+    "index": 95,
+    "year": 2015,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.01194195763614356
+   },
+   {
+    "index": 96,
+    "year": 2016,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.016462059673336617
+   },
+   {
+    "index": 97,
+    "year": 2017,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.015966299215422166
+   },
+   {
+    "index": 98,
+    "year": 2018,
+    "candidate": "direct",
+    "iterations": 10,
+    "p90_area_error": 0.01955856615989364
+   },
+   {
+    "index": 99,
+    "year": 2019,
+    "candidate": "direct",
+    "iterations": 9,
+    "p90_area_error": 0.014441703216587238
+   },
+   {
+    "index": 100,
+    "year": 2020,
+    "candidate": "direct",
+    "iterations": 9,
+    "p90_area_error": 0.01777650389984516
+   },
+   {
+    "index": 101,
+    "year": 2021,
+    "candidate": "direct",
+    "iterations": 9,
+    "p90_area_error": 0.017487352579997992
+   },
+   {
+    "index": 102,
+    "year": 2022,
+    "candidate": "direct",
+    "iterations": 11,
+    "p90_area_error": 0.01610179231330295
+   },
+   {
+    "index": 103,
+    "year": 2023,
+    "candidate": "direct",
+    "iterations": 10,
+    "p90_area_error": 0.01283458674764285
+   },
+   {
+    "index": 104,
+    "year": 2024,
+    "candidate": "direct",
+    "iterations": 10,
+    "p90_area_error": 0.014838974619930901
+   },
+   {
+    "index": 105,
+    "year": 2025,
+    "candidate": "direct",
+    "iterations": 9,
+    "p90_area_error": 0.016805980214575415
+   }
+  ]
+ },
+ "inputs": {
+  "raw_csv": {
+   "path": "/home/skmue/work/cartogram/ultragram/cartogram-pipeline/data/raw/merged_population_energy_1820_2025.csv",
+   "sha256": "5a6634ea0552dd3db239fe6516ca1bcfca2e0c035fef793f676b99b8d0b107f9"
+  },
+  "natural_earth": {
+   "path": "/home/skmue/work/cartogram/ultragram/cartogram-pipeline/data/reference/ne_110m_admin_0_countries.geojson",
+   "sha256": "6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f"
+  }
+ },
+ "files": {
+  "boundary_rings.u32": {
+   "bytes": 8396,
+   "sha256": "c4c6e1253229929dbd07cef911f5ea6192bb1a823e1bc8381ba9d7d66b5006b1"
+  },
+  "entities.json": {
+   "bytes": 9416,
+   "sha256": "28cb9165d5abebcc3f1e898ed5edc764dcd89875936a2dabe3500d4ea46b6077"
+  },
+  "flags.u8": {
+   "bytes": 38,
+   "sha256": "762b023699a0e48aa95763f0cf7c0467f1d6e9880308c78ebbc1c423de7072d3"
+  },
+  "indices.u32": {
+   "bytes": 21576,
+   "sha256": "470136e1cf04d3aff210297ea9a041792aae5db1a9c52e2916815b5b070a6a7f"
+  },
+  "labels.f32": {
+   "bytes": 32224,
+   "sha256": "5f1b06cfb25e1bbac88f5eb417478c9679790c2ccd4d1483d395419ca66123f8"
+  },
+  "positions.f32": {
+   "bytes": 1199072,
+   "sha256": "dceaf6630958d977161790d5a94eeb49277080094f45b96aa89adf961e98cc4a"
+  },
+  "positions_original.f32": {
+   "bytes": 11312,
+   "sha256": "8759543cbb8cb8f5cbc28bca3c7fd814d2237902fe1de7e449e9e9d3947617ba"
+  },
+  "quality.parquet": {
+   "bytes": 42601,
+   "sha256": "d8255b13b85ac3504911e028558ffb107fb65b7c96dc5e6b913b12015c731225"
+  },
+  "region_draw_ranges.u32": {
+   "bytes": 304,
+   "sha256": "afcdd404fa8d89b8fc28e7d1616a89b7099268caec016ac25ae05b251830f2fc"
+  },
+  "ring_names.json": {
+   "bytes": 371,
+   "sha256": "9c864461763ce9108918a7c3fcf708d24e7d6400b8d4db842796c90cdf0a378c"
+  },
+  "surface_vertex_to_canonical.u32": {
+   "bytes": 5656,
+   "sha256": "d8e941dc6ba90baa421c7bb63f156289a1953129a0a25819dc87736023f1b6bf"
+  },
+  "topology.bin": {
+   "bytes": 8168,
+   "sha256": "80b8884618ed34651ac6072e49718b924e38b0aab1e326ed1923221a21189170"
+  },
+  "triangle_ring.u32": {
+   "bytes": 7192,
+   "sha256": "627de0a3c42b65138b1f3ead54964ca2d83a40f2ed4613b69eb5c8ba75ea3fc2"
+  },
+  "values.f32": {
+   "bytes": 64448,
+   "sha256": "3a8e237cd564285ef24af501df85546c1ef3ac2bc1470c136a0d8882da607a8e"
+  },
+  "vertices_lonlat.f32": {
+   "bytes": 11312,
+   "sha256": "6908f7e7f44ea5bb6973895f38dba7238a16e56825259f49095d7589eeec32e5"
+  }
+ },
+ "entities_file": "entities.json",
+ "quality_file": "quality.parquet"
+}
