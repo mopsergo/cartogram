@@ -1063,6 +1063,11 @@ export class App {
   }
 
   resize(): void {
+    // Während des Exports rendert der Canvas in fester Auflösung; ein
+    // Fenster-Resize würde ihn sonst mitten im Export auf Fenstergröße
+    // verkleinern (Bilder nur noch oben links, Rest vom Vorbild).
+    // exportFrames ruft resize() im finally selbst auf.
+    if (this.exporting) return;
     const ww = window.innerWidth;
     const wh = window.innerHeight;
     let w = ww, h = wh;

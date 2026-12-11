@@ -377,8 +377,15 @@ Profils; `validate_raw` prüft danach wie bisher, dass er vollständig
 abgedeckt ist.
 
 Region, Mesh und die Ziele je Jahr sind identisch mit den 1820er-
-Läufen. Die gelösten Frames lassen sich daher übernehmen, `solve` löst
-dann nichts neu:
+Läufen. Die gelösten Frames lassen sich daher übernehmen. Das Kopieren
+der Frames allein reicht aber nicht: Der Mesh-Stempel enthält den
+Konfigurations-Hash (`year_min` unterscheidet sich), daher heißt der
+Frame-Index anders (`index_<solver-hash>.json`), und die automatische
+Index-Übernahme in `cli.py` scheitert, weil sie gegen das früheste
+Jahr (1820) prüft, das im Teilzeitraum fehlt. Den alten Index deshalb
+nach `mesh` auf die Jahre des Profils filtern und unter dem neuen
+Hash ablegen; danach löst `solve` nichts neu (636 von 636 Frames aus
+dem Cache):
 
 ```bash
 for r in merged_europe merged_europe_norus; do
@@ -388,6 +395,30 @@ done
 for d in merged_europe_1920 merged_europe_norus_1920; do
   python3 -m worldcarto.cli --dataset $d ingest
   python3 -m worldcarto.cli --dataset $d mesh
+  python3 - "${d%_1920}" "$d" <<'EOF'
+import json, os, sys
+from pathlib import Path
+src, dst = sys.argv[1], sys.argv[2]
+os.environ["WORLDCARTO_DATASET"] = dst
+from worldcarto.config import load_config
+from worldcarto.temporal import _solver_hash
+base = Path("build-cache")
+old_stamp = (base / src / "mesh.stamp").read_text()
+new_stamp = (base / dst / "mesh.stamp").read_text()
+assert (base / src / "mesh.npz").read_bytes() == \
+       (base / dst / "mesh.npz").read_bytes(), "Mesh unterscheidet sich"
+for m in ["world_share", "energy_consumption",
+          "per_capita_energy_consumption"]:
+    cfg = load_config(m)
+    frames = base / dst / "frames"
+    old = frames / f"index_{_solver_hash(cfg, old_stamp)}.json"
+    new = frames / f"index_{_solver_hash(cfg, new_stamp)}.json"
+    data = json.loads(old.read_text())
+    kept = {k: v for k, v in data.items()
+            if cfg.year_min <= v["year"] <= cfg.year_max}
+    new.write_text(json.dumps(kept))
+    print(dst, m, len(data), "->", len(kept))
+EOF
   for m in world_share energy_consumption per_capita_energy_consumption; do
     python3 -m worldcarto.cli --dataset $d solve  --metric $m
     python3 -m worldcarto.cli --dataset $d export --metric $m
