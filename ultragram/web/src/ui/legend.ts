@@ -1,5 +1,5 @@
 /** Legende: Farbskala mit Beschriftung in echten Einheiten (Plan §8). */
-import { ValueScale, currentRamp, formatValue } from "../renderers/colormap";
+import { ValueScale, currentRamp } from "../renderers/colormap";
 import type { LegendInfo } from "./frameOverlay";
 import { shareLabel } from "../data/region";
 
@@ -39,14 +39,13 @@ export class Legend {
   update(scale: ValueScale, component: number, transform: string,
          perYear = false): void {
     this.drawRamp();
+    // Ganze Zahlen, ohne Einheit – die Einheit steht im Titel
     const fmt = (v: number) => {
-      if (component === 1) {
-        return `${(v * 100).toLocaleString("de-DE",
-          { maximumFractionDigits: 1 })} %`;
-      }
-      return formatValue(v, component);
+      if (!Number.isFinite(v)) return "–";
+      return (component === 1 ? v * 100 : v).toLocaleString("de-DE",
+        { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     };
-    const min = fmt(scale.min);
+    const min = (scale.openMin ? "≤ " : "") + fmt(scale.min);
     // Wert in der Mitte der Rampe: zeigt die Wirkung der Transformation
     const mid = fmt(scale.denormalize(0.5));
     const max = (scale.openMax ? "≥ " : "") + fmt(scale.max);
@@ -54,8 +53,8 @@ export class Legend {
     this.midEl.textContent = mid;
     this.maxEl.textContent = max;
     const names: Record<number, string> = {
-      0: "Bevölkerung",
-      1: shareLabel(),
+      0: "Bevölkerung (Einwohner)",
+      1: `${shareLabel()} (%)`,
       2: "Gesamtenergieverbrauch (Mtoe)",
       3: "Energieverbrauch pro Kopf (kWh)",
     };
