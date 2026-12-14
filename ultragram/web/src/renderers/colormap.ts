@@ -103,6 +103,8 @@ export class ValueScale {
   transform: ColorTransform;
   /** Obergrenze ist gekappt (Ausreißer darüber in der Endfarbe) */
   openMax = false;
+  /** Untergrenze ist gekappt (Werte darunter in der Anfangsfarbe) */
+  openMin = false;
 
   constructor(min: number, max: number,
              transform: ColorTransform = "linear") {

@@ -209,6 +209,12 @@ export class App {
         scale.max = p99;
         scale.openMax = true;
       }
+      // Obergrenze höchstens wie im Pro-Jahr-Fahrplan (Welt 100 000 kWh)
+      const cap = this.perCapitaScale().max1;
+      if (scale.max > cap) {
+        scale.max = cap;
+        scale.openMax = true;
+      }
     }
     this.heightMetric = VALUE.world_share;
 
@@ -219,6 +225,7 @@ export class App {
       if (x > maxX) maxX = x;
     }
     this.worldWidth = maxX - minX;
+    this.updateFitHeights();
 
     // Bezugsgebiet der Anteile/Summen (Regions-Lauf, z. B. Europa):
     // vor Legende und Diagramm setzen, die Beschriftungen nutzen es
@@ -652,33 +659,32 @@ export class App {
     const pop = at(this.wcSeries[0]);
     const energy = at(this.wcSeries[1]);
     const perCap = at(this.wcSeries[2]);
+    // Alle Werte mit genau einer Nachkommastelle; pro Kopf in MWh,
+    // damit „14.566 kWh“ nicht als 14,566 gelesen wird
     return [
       App.fmtBig(pop),
-      Number.isFinite(energy) ? App.fmtBig(energy) + " Mtoe" : "–",
-      Number.isFinite(perCap)
-        ? Math.round(perCap).toLocaleString("de-DE") + " kWh" : "–",
+      Number.isFinite(energy) ? App.fmt1(energy) + " Mtoe" : "–",
+      Number.isFinite(perCap) ? App.fmt1(perCap / 1000) + " MWh" : "–",
     ];
+  }
+
+  /** Zahl mit genau einer Nachkommastelle (deutsch): 1.496,6 */
+  private static fmt1(v: number): string {
+    return v.toLocaleString("de-DE",
+      { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
 
   /** Kurvenfarben des Welt-Diagramms (wie die Legende in index.html) */
   private static readonly WC_COLORS =
     ["var(--accent)", "var(--accent-warm)", "#9ece6a"];
 
-  /** Große Zahlen kompakt (deutsch): 8,1 Mrd · 1,2 M · 84.500 */
+  /** Große Zahlen kompakt (deutsch), eine Nachkommastelle:
+   *  8,1 Mrd · 372,9 Mio. · 84.500,0 */
   private static fmtBig(v: number): string {
     if (!Number.isFinite(v)) return "–";
-    if (v >= 1e9) {
-      return (v / 1e9).toLocaleString("de-DE",
-        { maximumFractionDigits: 2 }) + " Mrd";
-    }
-    if (v >= 1e6) {
-      return (v / 1e6).toLocaleString("de-DE",
-        { maximumFractionDigits: 1 }) + " M";
-    }
-    if (v >= 1e4) {
-      return Math.round(v).toLocaleString("de-DE");
-    }
-    return v.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    if (v >= 1e9) return App.fmt1(v / 1e9) + " Mrd";
+    if (v >= 1e6) return App.fmt1(v / 1e6) + " Mio.";
+    return App.fmt1(v);
   }
 
   private wireControls(): void {
@@ -746,6 +752,7 @@ export class App {
       HTMLInputElement;
     heightToggle.addEventListener("change", () => {
       this.heightEnabled = heightToggle.checked;
+      this.updateFitHeights();
       this.markDirty();
     });
 
@@ -754,6 +761,7 @@ export class App {
     heightSelect.value = String(this.heightMetric);
     heightSelect.addEventListener("change", () => {
       this.heightMetric = Number(heightSelect.value);
+      this.updateFitHeights();
       this.markDirty();
     });
 
@@ -766,6 +774,7 @@ export class App {
       const v = heightScaleSelect.value;
       this.heightTransform =
         v === "linear" ? "linear" : v === "square" ? "square" : "sqrt";
+      this.updateFitHeights();
       this.markDirty();
     });
 
@@ -776,6 +785,7 @@ export class App {
     heightNormSelect.addEventListener("change", () => {
       const v = heightNormSelect.value;
       this.heightNormalization = v === "global" ? "global" : "perYear";
+      this.updateFitHeights();
       this.markDirty();
     });
 
@@ -956,35 +966,166 @@ export class App {
       this.metric, this.colorTransform, perYear);
   }
 
-  /** Farbskala des angezeigten (interpolierten) Jahres: Minimum und
-   *  Maximum der positiven Werte der Farbkennzahl; Pro-Kopf-Ausreißer
-   *  wie bei der globalen Skala am 99. Perzentil gekappt. Schreibt die
-   *  Legende neu, wenn sich die Grenzen ändern (auch für PNG-Export). */
-  private updateYearScale(nE: number): ValueScale {
-    const xs: number[] = [];
-    for (let e = 0; e < nE; e++) {
-      const v = this.interpValues[e * 4 + this.metric];
-      if (Number.isFinite(v) && v > 0) xs.push(v);
-    }
-    const ys = this.yearScale;
-    ys.transform = this.colorTransform;
-    ys.openMax = false;
-    if (xs.length === 0) {
-      ys.min = this.scales[this.metric].min;
-      ys.max = this.scales[this.metric].max;
-    } else {
-      xs.sort((a, b) => a - b);
-      ys.min = xs[0];
-      ys.max = xs[xs.length - 1] > xs[0] ? xs[xs.length - 1] : xs[0] * 1.0001;
-      if (this.metric === VALUE.per_capita_energy_consumption) {
-        const p99 = xs[Math.floor(0.99 * (xs.length - 1))];
-        if (p99 > ys.min && ys.max > 1.5 * p99) {
-          ys.max = p99;
-          ys.openMax = true;
+  /** Größte Blockhöhe je Land über alle Jahre (gleiche Formel wie in
+   *  updateFrame) an die 2.5D-Ansicht: die Kamera-Einpassung hält so
+   *  auch hohe Blöcke am Kartenrand (z. B. Russland) im Bild. */
+  private updateFitHeights(): void {
+    const art = this.art;
+    const nE = art.manifest.dimensions.num_entities;
+    const nF = art.manifest.dimensions.num_frames;
+    const out = new Float32Array(nE);
+    if (this.heightEnabled) {
+      const m = this.heightMetric;
+      const baseMaxFrac = art.manifest.scales.height.max_fraction ?? 0.09;
+      const global = this.heightNormalization === "global";
+      const maxFrac = global ? 0.2 : baseMaxFrac;
+      const names = ["population", "world_share", "energy_consumption",
+        "per_capita_energy_consumption"];
+      const range = art.manifest.scales.color.value_ranges[names[m]];
+      const gMin = (range?.min ?? 0) > 0 ? range!.min! : 0.001;
+      const gRange = (range?.max ?? 1) - gMin;
+      const val = (f: number, e: number) => art.values[(f * nE + e) * 4 + m];
+      for (let f = 0; f < nF; f++) {
+        let hi = 0, lo = Infinity;
+        for (let e = 0; e < nE; e++) {
+          const v = val(f, e);
+          if (Number.isFinite(v) && v > 0) {
+            if (v > hi) hi = v;
+            if (v < lo) lo = v;
+          }
+        }
+        if (hi <= 0) continue;
+        const yMin = lo > 0 && lo !== Infinity ? lo : 0.001;
+        for (let e = 0; e < nE; e++) {
+          const v = val(f, e);
+          if (!Number.isFinite(v) || v <= 0) continue;
+          let x = global ? (v - gMin) / gRange
+            : (hi - yMin > 0 ? (v - yMin) / (hi - yMin) : 0);
+          x = Math.max(0, x);
+          const t = this.heightTransform === "sqrt" ? Math.sqrt(x)
+            : this.heightTransform === "square" ? x * x : x;
+          const h = t * maxFrac * this.worldWidth;
+          if (h > out[e]) out[e] = h;
         }
       }
     }
-    const key = `${this.metric}|${ys.min}|${ys.max}|${ys.transform}`;
+    (this.views.extruded as ExtrudedCartogram).setFitHeights(out);
+  }
+
+  /** Farbskala Energie pro Kopf (kWh) im Pro-Jahr-Modus: Untergrenze
+   *  fest, Obergrenze linear von y0 bis y1, davor/danach konstant.
+   *  Werte darüber/darunter erhalten die Endfarben („≥"/„≤"). */
+  private static readonly PER_CAPITA_SCALE = {
+    min: 5000, y0: 1820, max0: 25000, y1: 2020, max1: 100000,
+  };
+  /** Europa ab 1920 (mit/ohne Russland): 40 000 → 80 000 kWh */
+  private static readonly PER_CAPITA_SCALE_EUROPE_1920 = {
+    min: 5000, y0: 1920, max0: 40000, y1: 2025, max1: 80000,
+  };
+
+  /** Fahrplan des geladenen Laufs */
+  private perCapitaScale(): typeof App.PER_CAPITA_SCALE {
+    const m = this.art.manifest;
+    return (m.region?.id ?? "").startsWith("europe")
+      && m.years.data_range[0] >= 1920
+      ? App.PER_CAPITA_SCALE_EUROPE_1920 : App.PER_CAPITA_SCALE;
+  }
+
+  private perCapitaBounds(year: number): [number, number] {
+    const c = this.perCapitaScale();
+    const u = Math.min(1, Math.max(0, (year - c.y0) / (c.y1 - c.y0)));
+    return [c.min, c.max0 + u * (c.max1 - c.max0)];
+  }
+
+  /** Rohgrenzen je Frame und Kennzahl (Minimum/gekapptes Maximum der
+   *  positiven Werte), geglättet als 20-jähriges gleitendes Mittel. */
+  private smoothBounds = new Map<number, { min: Float64Array; max: Float64Array }>();
+
+  /** Fenster des gleitenden Mittels der Farbskalen-Grenzen (Jahre) */
+  private static readonly BOUNDS_WINDOW_YEARS = 20;
+
+  private smoothedBoundsFor(metric: number): { min: Float64Array; max: Float64Array } {
+    const cached = this.smoothBounds.get(metric);
+    if (cached) return cached;
+    const art = this.art;
+    const nF = art.manifest.dimensions.num_frames;
+    const nE = art.manifest.dimensions.num_entities;
+    const years = art.manifest.years.frames.map((fi) => fi.year);
+    const rawMin = new Float64Array(nF).fill(NaN);
+    const rawMax = new Float64Array(nF).fill(NaN);
+    const xs: number[] = [];
+    for (let f = 0; f < nF; f++) {
+      xs.length = 0;
+      for (let e = 0; e < nE; e++) {
+        const v = art.values[(f * nE + e) * 4 + metric];
+        if (Number.isFinite(v) && v > 0) xs.push(v);
+      }
+      if (xs.length === 0) continue;
+      xs.sort((a, b) => a - b);
+      let max = xs[xs.length - 1];
+      // Pro-Kopf-Ausreißer (Katar, Island …) wie bisher am 99. Perzentil
+      if (metric === VALUE.per_capita_energy_consumption) {
+        const p99 = xs[Math.floor(0.99 * (xs.length - 1))];
+        if (p99 > xs[0] && max > 1.5 * p99) max = p99;
+      }
+      rawMin[f] = xs[0];
+      rawMax[f] = max;
+    }
+    // Zentriertes Fenster ±10 Jahre; Randjahre halb gewichtet (= 20
+    // Jahre), an den Reihenenden verkürzt. Doppelte Jahre (Quellen-
+    // brüche) gehen je mit ihrem Gewicht ein.
+    const half = App.BOUNDS_WINDOW_YEARS / 2;
+    const min = new Float64Array(nF);
+    const max = new Float64Array(nF);
+    for (let f = 0; f < nF; f++) {
+      let w = 0, sMin = 0, sMax = 0;
+      for (let g = 0; g < nF; g++) {
+        if (!Number.isFinite(rawMin[g])) continue;
+        const d = Math.abs(years[g] - years[f]);
+        if (d > half) continue;
+        const wg = d === half ? 0.5 : 1;
+        w += wg; sMin += wg * rawMin[g]; sMax += wg * rawMax[g];
+      }
+      min[f] = w > 0 ? sMin / w : this.scales[metric].min;
+      max[f] = w > 0 ? sMax / w : this.scales[metric].max;
+      if (!(max[f] > min[f])) max[f] = min[f] * 1.0001;
+    }
+    const out = { min, max };
+    this.smoothBounds.set(metric, out);
+    return out;
+  }
+
+  /** Farbskala des angezeigten (interpolierten) Jahres: Grenzen als
+   *  20-jähriges gleitendes Mittel der Jahresgrenzen (kein Flackern
+   *  durch einzelne Ausreißer). Werte außerhalb erhalten die Endfarben,
+   *  die Legende zeigt dann „≥" bzw. „≤". Schreibt die Legende neu,
+   *  wenn sich die angezeigten Grenzen ändern (auch für PNG-Export). */
+  private updateYearScale(nE: number): ValueScale {
+    const s = this.timeline.state;
+    const ys = this.yearScale;
+    ys.transform = this.colorTransform;
+    if (this.metric === VALUE.per_capita_energy_consumption) {
+      // Pro Kopf: fester Fahrplan statt Datengrenzen (siehe PER_CAPITA_SCALE)
+      const fr = this.art.manifest.years.frames;
+      const year = fr[s.frameA].year * (1 - s.t) + fr[s.frameB].year * s.t;
+      [ys.min, ys.max] = this.perCapitaBounds(year);
+    } else {
+      const b = this.smoothedBoundsFor(this.metric);
+      ys.min = b.min[s.frameA] * (1 - s.t) + b.min[s.frameB] * s.t;
+      ys.max = b.max[s.frameA] * (1 - s.t) + b.max[s.frameB] * s.t;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (let e = 0; e < nE; e++) {
+      const v = this.interpValues[e * 4 + this.metric];
+      if (Number.isFinite(v) && v > 0) {
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    ys.openMax = hi > ys.max;
+    ys.openMin = lo < ys.min;
+    const key = `${this.metric}|${ys.min.toFixed(1)}|${ys.max.toFixed(1)}` +
+      `|${ys.openMin}|${ys.openMax}|${ys.transform}`;
     if (key !== this.yearScaleKey) {
       this.yearScaleKey = key;
       this.updateLegend();
@@ -1138,6 +1279,8 @@ export class App {
     legend: boolean;
     worldChart: boolean;
     write: (name: string, png: Blob) => Promise<void>;
+    /** optional: fertiges Bild (inkl. Overlays) z. B. für den Film */
+    onFrame?: (canvas: HTMLCanvasElement) => Promise<void>;
     progress: (done: number, total: number) => void;
     cancelled: () => boolean;
   }): Promise<number> {
@@ -1175,7 +1318,10 @@ export class App {
         view.applyCamera();
         this.renderer.render(view.scene, view.camera);
         ctx.drawImage(this.renderer.domElement, 0, 0);
-        if (opts.yearLabel) overlay.drawYear(formatYear(year));
+        if (opts.yearLabel) {
+          overlay.drawYear(formatYear(year),
+            !!opts.worldChart && this.wcSeries.length > 0);
+        }
         if (opts.legend) overlay.drawLegend(this.legend.info);
         if (opts.worldChart && this.wcSeries.length > 0) {
           overlay.drawWorldChart({
@@ -1188,6 +1334,7 @@ export class App {
             year,
           });
         }
+        if (opts.onFrame) await opts.onFrame(out);
         const png = await new Promise<Blob>((resolve, reject) =>
           out.toBlob((b) => b ? resolve(b) : reject(
             new Error("PNG-Kodierung fehlgeschlagen")), "image/png"));

@@ -23,6 +23,18 @@ const LINE_TOP_EPS = 5e-4;
  *  anderen – mit klarem Abstand zu beiden. Wert positiv; die
  *  Zeichnung nutzt -Weltbreite × GHOST_Z. */
 const GHOST_Z = 8e-4;
+/** Kamera-Neigung: Blickwinkel über dem Horizont (90° = senkrecht von
+ *  oben). 50° = Polarwinkel 40° zur Senkrechten. */
+const TILT_ELEVATION_DEG = 50;
+/** Bildbereich (NDC, −1…1), in den die Karte eingepasst wird: fast
+ *  ganze Breite; unten Platz für Jahreszahl, Verlaufsdiagramm und
+ *  Legende, oben nur ein schmaler Rand. */
+const FIT_X = 0.98;
+const FIT_TOP = 0.96;
+const FIT_BOTTOM = -0.7;
+/** Höhe (× Kartenbreite), bis zu der die Blöcke beim Einpassen
+ *  berücksichtigt werden – hohe Einzelblöcke dürfen etwas überstehen */
+const FIT_HEIGHT = 0.04;
 
 export class ExtrudedCartogram {
   readonly scene = new THREE.Scene();
@@ -49,6 +61,10 @@ export class ExtrudedCartogram {
   private worldHeight: number;
   private centerX: number;
   private centerY: number;
+  /** Konvexe Hülle der Original-Umrisse je Land (Kamera-Einpassung) */
+  private entityHulls: [number, number][][] = [];
+  /** Größte Blockhöhe je Land über alle Jahre (von der App), sonst null */
+  private fitHeights: Float32Array | null = null;
   private aspect = 1;
 
   constructor(art: Artifacts, domElement: HTMLElement) {
@@ -87,6 +103,21 @@ export class ExtrudedCartogram {
     this.worldHeight = maxY - minY;
     this.centerX = (minX + maxX) / 2;
     this.centerY = (minY + maxY) / 2;
+    {
+      // Umrisspunkte je Land sammeln, je Land die konvexe Hülle
+      const nE = art.manifest.dimensions.num_entities;
+      const per: number[][] = Array.from({ length: nE }, () => []);
+      for (const ring of art.rings) {
+        const dst = per[ring.entity];
+        if (!dst) continue;
+        for (const id of ring.vertexIds) {
+          dst.push(art.positionsOriginal[id * 2],
+            art.positionsOriginal[id * 2 + 1]);
+        }
+      }
+      this.entityHulls = per.map((xy) =>
+        xy.length ? convexHull(new Float32Array(xy)) : []);
+    }
 
     this.scene.background = new THREE.Color(0x0d1117);
     this.scene.add(this.group);
@@ -109,7 +140,7 @@ export class ExtrudedCartogram {
 
     this.controls = makeOrbitControls(
       this.camera, domElement, this.centerX, this.centerY, 78);
-    this.controls.setTarget(this.centerX, this.centerY, 0);
+    this.fitCamera();
 
     this.buildMeshes();
   }
@@ -150,12 +181,11 @@ export class ExtrudedCartogram {
     // Rand wie das Solver-Gitter (domain_padding 0.3).
     const regionMargin = art.manifest.region
       ? 0.3 * Math.max(this.worldWidth, this.worldHeight) : 0;
-    const halfW = art.manifest.region
-      ? this.worldWidth / 2 + regionMargin
-      : (this.worldWidth / 2) * 1.04;
-    const halfH = art.manifest.region
-      ? this.worldHeight / 2 + regionMargin
-      : 8.394e6 * 1.04; // Equal-Earth-Pol
+    // Der Boden reicht weit über die Karte hinaus, damit bei geneigter
+    // Kamera keine leeren (schwarzen) Bildbereiche neben ihm bleiben.
+    void regionMargin;
+    const halfW = 6 * Math.max(this.worldWidth, this.worldHeight);
+    const halfH = halfW;
     // Boden ohne depthWrite und zuerst gezeichnet: Er liegt unter
     // allem und kann nichts verdecken – so kann er mit keiner
     // Fläche z-fighten (die Deckflächen der Höhe-0-Regionen liegen
@@ -322,13 +352,100 @@ export class ExtrudedCartogram {
     this.aspect = width / Math.max(height, 1);
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
+    // Solange niemand die Kamera bewegt hat, passt sie sich jedem
+    // Seitenverhältnis neu an (auch dem Export-Format)
+    if (!this.controls.userMoved) this.fitCamera();
+  }
+
+  /** Größte Blockhöhe je Land setzen und (ohne Nutzer-Kamera) neu einpassen */
+  setFitHeights(h: Float32Array): void {
+    this.fitHeights = h;
+    if (!this.controls.userMoved) this.fitCamera();
   }
 
   resetCamera(): void {
-    this.camera.position.set(
-      this.centerX, this.centerY - this.worldWidth * 0.72,
-      this.worldWidth * 0.66);
-    this.controls.setTarget(this.centerX, this.centerY, 0);
+    this.fitCamera();
+  }
+
+  /**
+   * Kamera mit fester Neigung (TILT_ELEVATION_DEG) von Süden auf die
+   * Karte richten und Abstand + Zielpunkt so wählen, dass die Karte
+   * (Bounding-Box, inkl. FIT_HEIGHT) das Bild möglichst ganz füllt.
+   */
+  private fitCamera(): void {
+    const phi = (90 - TILT_ELEVATION_DEG) * Math.PI / 180;
+    const W = this.worldWidth;
+    const zt = FIT_HEIGHT * W;
+    // Konvexe Hülle der echten Umrisse statt Bounding-Box: die Ecken
+    // der Box (v. a. die vorderen, südlichen) liegen im Meer und würden
+    // die Karte in der Perspektive unnötig schmal machen. Die Zentral-
+    // projektion bildet Geraden der Kartenebene auf Geraden ab, also
+    // genügen die Hüllpunkte. Ränder: Hawaii links, Fidschi rechts.
+    // Blöcke werden mit ihrer tatsächlich größten Höhe berücksichtigt.
+    // Je Land: Hülle am Boden und auf seiner größten Blockhöhe (ohne
+    // Höhenangabe der App pauschal FIT_HEIGHT)
+    const pts: THREE.Vector3[] = [];
+    this.entityHulls.forEach((hull, e) => {
+      const h = this.fitHeights ? this.fitHeights[e] ?? 0 : zt;
+      for (const [x, y] of hull) {
+        pts.push(new THREE.Vector3(x, y, 0));
+        if (h > 0) pts.push(new THREE.Vector3(x, y, h));
+      }
+    });
+    const cam = this.camera;
+    cam.aspect = this.aspect;
+    cam.updateProjectionMatrix();
+    const v = new THREE.Vector3();
+    let tx = this.centerX;
+    const place = (ty: number, r: number) => {
+      cam.position.set(tx,
+        ty - r * Math.sin(phi), r * Math.cos(phi));
+      cam.lookAt(tx, ty, 0);
+      cam.updateMatrixWorld(true);
+    };
+    /** Ausdehnung der projizierten Hülle: Verhältnis zum erlaubten
+     *  Bereich (≤ 1 = passt), vertikale und horizontale Mitte (NDC) */
+    const extent = (): [number, number, number] => {
+      let le = Infinity, ri = -Infinity, lo = Infinity, hi = -Infinity;
+      for (const p of pts) {
+        v.copy(p).applyMatrix4(cam.matrixWorldInverse);
+        if (v.z > -cam.near) return [Infinity, 0, 0];   // hinter der Kamera
+        v.copy(p).project(cam);
+        le = Math.min(le, v.x);
+        ri = Math.max(ri, v.x);
+        lo = Math.min(lo, v.y);
+        hi = Math.max(hi, v.y);
+      }
+      return [Math.max((ri - le) / 2 / FIT_X,
+                       (hi - lo) / 2 / ((FIT_TOP - FIT_BOTTOM) / 2)),
+              (hi + lo) / 2, (ri + le) / 2];
+    };
+    let ty = this.centerY;
+    let r = 1.5 * W;
+    for (let iter = 0; iter < 8; iter++) {
+      // kleinster Abstand, bei dem die (zentrierte) Box ins Bild passt
+      let a = 0.05 * W, b = 20 * W;
+      for (let k = 0; k < 40; k++) {
+        const m = (a + b) / 2;
+        place(ty, m);
+        const [e] = extent();
+        if (e <= 1) b = m; else a = m;
+      }
+      r = b;
+      // zentrieren: Zielpunkt entlang der Bodenachsen schieben
+      place(ty, r);
+      const [, mid, midX] = extent();
+      const dist = r;   // Abstand Kamera–Ziel
+      const halfView = dist * Math.tan(cam.fov * Math.PI / 360);
+      ty += (mid - (FIT_TOP + FIT_BOTTOM) / 2) * halfView / Math.cos(phi);
+      tx += midX * halfView * cam.aspect;
+    }
+    place(ty, r);
+    // Fernebene mit dem Abstand mitführen (Welt: r ≈ 1,5 × Kartenbreite)
+    cam.far = Math.max(1.2e8, 4 * r);
+    cam.updateProjectionMatrix();
+    this.controls.setTarget(tx, ty, 0);
+    this.controls.userMoved = false;
     this.controls.update();
   }
 
@@ -346,6 +463,8 @@ export class ExtrudedCartogram {
 
 /** Minimale Orbit-Steuerung (Drag = Rotation, Rad = Zoom, Shift-Drag = Pan). */
 export interface OrbitLike {
+  /** true, sobald die Kamera per Maus/Rad bewegt wurde */
+  userMoved: boolean;
   update(): void;
   setTarget(x: number, y: number, z: number): void;
   dispose(): void;
@@ -385,6 +504,7 @@ function makeOrbitControls(camera: THREE.PerspectiveCamera,
     if (e.button !== 0) return;
     rotating = !e.shiftKey;
     panning = e.shiftKey;
+    self.userMoved = true;
     lastX = e.clientX;
     lastY = e.clientY;
     dom.setPointerCapture(e.pointerId);
@@ -411,11 +531,13 @@ function makeOrbitControls(camera: THREE.PerspectiveCamera,
   dom.addEventListener("pointerup", () => { rotating = false; panning = false; });
   dom.addEventListener("wheel", (e) => {
     e.preventDefault();
+    self.userMoved = true;
     spherical.radius *= Math.exp(e.deltaY * 0.0011);
     spherical.radius = Math.min(Math.max(spherical.radius, 5e5), 8e7);
   }, { passive: false });
 
-  return {
+  const self: OrbitLike = {
+    userMoved: false,
     update: applyToCamera,
     setTarget(x: number, y: number, z: number) {
       target.set(x, y, z);
@@ -423,4 +545,29 @@ function makeOrbitControls(camera: THREE.PerspectiveCamera,
     },
     dispose() { /* Listener leben mit dem DOM-Element */ },
   };
+  return self;
+}
+
+/** Konvexe Hülle (Andrew's Monotone Chain) von xy-Paaren */
+function convexHull(xy: Float32Array): [number, number][] {
+  const n = xy.length / 2;
+  const idx = Array.from({ length: n }, (_, i) => i);
+  idx.sort((a, b) => xy[a * 2] - xy[b * 2] || xy[a * 2 + 1] - xy[b * 2 + 1]);
+  const cross = (o: number, a: number, b: number) =>
+    (xy[a * 2] - xy[o * 2]) * (xy[b * 2 + 1] - xy[o * 2 + 1]) -
+    (xy[a * 2 + 1] - xy[o * 2 + 1]) * (xy[b * 2] - xy[o * 2]);
+  const lower: number[] = [], upper: number[] = [];
+  for (const i of idx) {
+    while (lower.length >= 2 &&
+      cross(lower[lower.length - 2], lower[lower.length - 1], i) <= 0) lower.pop();
+    lower.push(i);
+  }
+  for (let k = idx.length - 1; k >= 0; k--) {
+    const i = idx[k];
+    while (upper.length >= 2 &&
+      cross(upper[upper.length - 2], upper[upper.length - 1], i) <= 0) upper.pop();
+    upper.push(i);
+  }
+  const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
+  return hull.map((i) => [xy[i * 2], xy[i * 2 + 1]]);
 }

@@ -48,26 +48,44 @@ export class FrameOverlay {
     this.margin = 28 * this.s;
   }
 
-  /** Jahreszahl oben links */
-  drawYear(label: string): void {
+  /** Jahreszahl: über dem Welt-Verlaufsdiagramm (unten links), ohne
+   *  Diagramm unten links am Rand */
+  drawYear(label: string, aboveChart = true): void {
     const { ctx, s } = this;
-    const size = 76 * s;
+    const size = 104 * s;
+    const bottom = aboveChart
+      ? this.chartGeometry().y - 8 * s
+      : this.height - this.margin;
     ctx.save();
     ctx.font = `700 ${size}px ${this.font}`;
-    ctx.textBaseline = "top";
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = cssColor("var(--accent-warm)");
     ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
     ctx.shadowBlur = size * 0.15;
-    ctx.fillText(label, this.margin, this.margin);
+    // Ziffern ohne Unterlängen: Grundlinie knapp über der Unterkante
+    ctx.fillText(label, this.margin + 4 * s, bottom - 0.06 * size);
     ctx.restore();
+  }
+
+  /** Lage des Welt-Verlaufsdiagramms (breit, flach; Legende rechts) */
+  private chartGeometry() {
+    const s = this.s;
+    const pad = 22 * s, titleSize = 21 * s, plotH = 150 * s;
+    const legendW = 480 * s, gap = 32 * s;
+    // Platz neben der Farblegende (640 px + Abstand) lassen
+    const w = Math.min(1080 * s,
+      this.width - 2 * this.margin - 640 * s - 24 * s);
+    const h = pad + titleSize * 1.4 + 6 * s + plotH + pad;
+    return { x: this.margin, y: this.height - this.margin - h, w, h,
+      pad, titleSize, plotH, legendW, gap };
   }
 
   /** Farblegende unten rechts: Kennzahl, Rampe, Endwerte, Skalenhinweis */
   drawLegend(info: LegendInfo): void {
     const { ctx, s } = this;
-    const w = 480 * s, pad = 16 * s;
-    const barH = 18 * s;
-    const titleSize = 19 * s, smallSize = 15 * s;
+    const w = 640 * s, pad = 22 * s;
+    const barH = 26 * s;
+    const titleSize = 28 * s, smallSize = 23 * s;
     const h = pad + titleSize * 1.3 + 8 * s + barH + 6 * s
       + smallSize * 1.3 + 4 * s + smallSize * 1.3 + pad;
     const x = this.width - this.margin - w;
@@ -106,16 +124,12 @@ export class FrameOverlay {
     ctx.restore();
   }
 
-  /** Welt-Verlaufsdiagramm unten links (wie das HUD der App) */
+  /** Welt-Verlaufsdiagramm unten links: Kurven links, Legende rechts */
   drawWorldChart(info: WorldChartInfo): void {
     const { ctx, s } = this;
-    const w = 440 * s, pad = 16 * s;
-    const titleSize = 15 * s, rowSize = 17 * s;
-    const plotH = 150 * s, rowH = rowSize * 1.45;
-    const h = pad + titleSize * 1.4 + 6 * s + plotH + 10 * s
-      + rowH * info.series.length + pad - (rowH - rowSize);
-    const x = this.margin;
-    const y = this.height - this.margin - h;
+    const { x, y, w, h, pad, titleSize, plotH, legendW, gap } =
+      this.chartGeometry();
+    const rowSize = 26 * s;
     this.panel(x, y, w, h);
 
     ctx.save();
@@ -129,7 +143,8 @@ export class FrameOverlay {
     cy += titleSize * 1.4 + 6 * s;
 
     // Kurven relativ zum jeweiligen Maximum (wie wcDrawSeries)
-    const px = x + pad, pw = w - 2 * pad, py = cy;
+    const px = x + pad, py = cy;
+    const pw = w - 2 * pad - legendW - gap;
     const years = info.years;
     const nF = years.length;
     const y0 = years[0], y1 = years[nF - 1];
@@ -151,7 +166,7 @@ export class FrameOverlay {
         else { ctx.moveTo(xOf(years[f]), yy); started = true; }
       }
       ctx.strokeStyle = cssColor(info.colors[si]);
-      ctx.lineWidth = 2.6 * s;
+      ctx.lineWidth = 3.2 * s;
       ctx.lineJoin = "round";
       ctx.stroke();
     });
@@ -164,20 +179,23 @@ export class FrameOverlay {
     ctx.moveTo(px + t * pw, py);
     ctx.lineTo(px + t * pw, py + plotH);
     ctx.stroke();
-    cy += plotH + 10 * s;
 
-    // Legende: Farbstrich, Name, Wert am aktuellen Jahr
+    // Legende rechts neben den Kurven, vertikal zentriert:
+    // Farbstrich + Name, darunter der Wert am aktuellen Jahr
+    const lx = px + pw + gap, lw = legendW;
+    const rowH = rowSize * 1.55;
+    let ly = py + (plotH - rowH * info.series.length + (rowH - rowSize)) / 2;
     ctx.font = `400 ${rowSize}px ${this.font}`;
     info.series.forEach((_, si) => {
       ctx.fillStyle = cssColor(info.colors[si]);
-      ctx.fillRect(px, cy + rowSize * 0.45, 22 * s, 4 * s);
+      ctx.fillRect(lx, ly + rowSize * 0.42, 30 * s, 5 * s);
       ctx.fillStyle = MUTED;
       ctx.textAlign = "left";
-      ctx.fillText(info.names[si], px + 32 * s, cy);
+      ctx.fillText(info.names[si], lx + 42 * s, ly);
       ctx.fillStyle = TEXT;
       ctx.textAlign = "right";
-      ctx.fillText(info.values[si], px + pw, cy);
-      cy += rowH;
+      ctx.fillText(info.values[si], lx + lw, ly);
+      ly += rowH;
     });
     ctx.restore();
   }

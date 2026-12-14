@@ -13,9 +13,14 @@
  * Farbskala, Höhenvariable) plus Jahre und Auflösung. Er benennt das
  * ZIP und den Unterordner, in dem die frame_NNNN.png liegen (im ZIP
  * bzw. im gewählten Ordner) – Sätze überschreiben sich nicht.
+ *
+ * Zusätzlich entsteht im Browser ein MP4-Film (25 Bilder/s, siehe
+ * videoEncode.ts) mit demselben Namen. Er liegt neben den Bildern im
+ * Ordner bzw. im ZIP und wird außerdem einzeln zum Download angeboten.
  */
 import type { App } from "../app";
 import { ZipBuilder, ZIP_PART_LIMIT } from "./zip";
+import { Mp4Writer } from "./videoEncode";
 
 const ASPECT = 16 / 9;
 /** Einträge je ZIP (Zähler im Archivende sind 16 Bit) */
@@ -60,15 +65,15 @@ export function wireFrameExport(app: App, yearMin: number,
     downloadUrls = [];
     downloads.replaceChildren();
   };
-  const offerDownload = (blob: Blob, name: string, frames: number) => {
+  const offerDownload = (blob: Blob, name: string, what: string) => {
     const url = URL.createObjectURL(blob);
     downloadUrls.push(url);
     const a = document.createElement("a");
     a.href = url;
     a.download = name;
     a.className = "export-download";
-    a.textContent = `${name} herunterladen (${frames} Bilder, `
-      + `${(blob.size / 1024 ** 2).toFixed(0)} MB)`;
+    a.textContent = `${name} herunterladen (${what}, `
+      + `${(blob.size / 1024 ** 2).toFixed(blob.size < 1024 ** 2 * 10 ? 1 : 0)} MB)`;
     downloads.append(a);
   };
 
@@ -85,7 +90,7 @@ export function wireFrameExport(app: App, yearMin: number,
       return;
     }
     const n = Math.round((to - from) * fpy) + 1;
-    status.textContent = `${n} Bilder · bei 25 fps ${(n / 25).toFixed(1)} s`;
+    status.textContent = `${n} Bilder · Film bei 25 fps ${(n / 25).toFixed(1)} s`;
   };
   for (const el of [fromInput, toInput, fpyInput]) {
     el.addEventListener("input", updateSummary);
@@ -117,6 +122,7 @@ export function wireFrameExport(app: App, yearMin: number,
 
     // Ziel wählen, bevor gerendert wird (Benutzergeste nötig)
     let write: (name: string, png: Blob) => Promise<void>;
+    let writeMovie: (name: string, mp4: Blob) => Promise<void>;
     let finishZip: (() => void) | null = null;
     const picker = (window as unknown as { showDirectoryPicker?: DirPicker })
       .showDirectoryPicker;
@@ -128,6 +134,12 @@ export function wireFrameExport(app: App, yearMin: number,
         return;   // Auswahl abgebrochen
       }
       const sub = await dir.getDirectoryHandle(setName, { create: true });
+      writeMovie = async (name, mp4) => {
+        const file = await sub.getFileHandle(name, { create: true });
+        const w = await file.createWritable();
+        await w.write(mp4);
+        await w.close();
+      };
       write = async (name, png) => {
         const file = await sub.getFileHandle(name, { create: true });
         const w = await file.createWritable();
@@ -138,10 +150,15 @@ export function wireFrameExport(app: App, yearMin: number,
       // Bilder sammeln, am Ende als ZIP anbieten (ein Download statt
       // Hunderter Einzel-Downloads)
       clearDownloads();
-      const done: { blob: Blob; frames: number }[] = [];
+      const done: { blob: Blob; frames: number; movie: boolean }[] = [];
+      let movieInZip = false;
       let zip = new ZipBuilder();
       const closePart = () => {
-        if (zip.count > 0) done.push({ blob: zip.finish(), frames: zip.count });
+        if (zip.count > 0) {
+          done.push({ blob: zip.finish(),
+            frames: zip.count - (movieInZip ? 1 : 0), movie: movieInZip });
+        }
+        movieInZip = false;
         zip = new ZipBuilder();
       };
       write = async (name, png) => {
@@ -149,11 +166,16 @@ export function wireFrameExport(app: App, yearMin: number,
             || zip.size + png.size > ZIP_PART_LIMIT) closePart();
         await zip.add(`${setName}/${name}`, png);
       };
+      writeMovie = async (name, mp4) => {
+        if (zip.size + mp4.size > ZIP_PART_LIMIT) closePart();
+        await zip.add(`${setName}/${name}`, mp4);
+        movieInZip = true;
+      };
       finishZip = () => {
         closePart();
         done.forEach((d, i) => offerDownload(d.blob,
           done.length > 1 ? `${setName}_teil${i + 1}.zip` : `${setName}.zip`,
-          d.frames));
+          `${d.frames} Bilder${d.movie ? " + Film" : ""}`));
       };
     }
 
@@ -161,8 +183,12 @@ export function wireFrameExport(app: App, yearMin: number,
     cancel = false;
     button.textContent = "Abbrechen";
     const started = performance.now();
+    const movieName = `${setName}.mp4`;
+    const movie = await Mp4Writer.create(width, height);
+    if (!movie) console.warn("[export] kein Video-Encoder – nur PNGs");
     try {
       const done = await app.exportFrames({
+        onFrame: movie ? (c) => movie.addFrame(c) : undefined,
         width, height, yearFrom, yearTo, framesPerYear,
         yearLabel: labelToggle.checked,
         legend: legendToggle.checked,
@@ -173,10 +199,22 @@ export function wireFrameExport(app: App, yearMin: number,
         },
         cancelled: () => cancel,
       });
+      // Film abschließen (auch bei Abbruch: enthält die fertigen Bilder)
+      let movieNote = movie ? "" : " (kein Film: Browser ohne Video-Encoder)";
+      if (movie && movie.count > 0) {
+        status.textContent = "Film wird abgeschlossen …";
+        const mp4 = await movie.finish();
+        await writeMovie(movieName, mp4);
+        if (finishZip) {
+          offerDownload(mp4, movieName,
+            `Film ${(movie.count / 25).toFixed(1)} s`);
+        }
+        movieNote = ` + Film (${(movie.count / 25).toFixed(1)} s)`;
+      }
       const secs = ((performance.now() - started) / 1000).toFixed(0);
-      status.textContent = cancel
+      status.textContent = (cancel
         ? `Abgebrochen nach ${done} Bildern`
-        : `Fertig: ${done} Bilder in ${secs} s`;
+        : `Fertig: ${done} Bilder in ${secs} s`) + movieNote;
       if (finishZip) {
         status.textContent += " – ZIP bereit:";
         finishZip();
@@ -188,9 +226,10 @@ export function wireFrameExport(app: App, yearMin: number,
       status.textContent = `Fehler: ${String(err)}`;
       // bereits gerenderte Bilder nicht verwerfen
       finishZip?.();
+      movie?.dispose();
     } finally {
       running = false;
-      button.textContent = "PNG-Frames exportieren";
+      button.textContent = "PNG-Frames + Film exportieren";
     }
   });
 }
