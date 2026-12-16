@@ -52,7 +52,7 @@ export class Timeline {
 
   /** Zeitfortschritt in Sekunden; löst Frame-Wechsel aus. */
   tick(dtSeconds: number): void {
-    if (!this.state.playing) return;
+    if (!this.state.playing || !(dtSeconds > 0)) return;
     this.state.t += (this.state.speed * dtSeconds) / this.spanYears();
     while (this.state.t >= 1) {
       if (this.state.frameB >= this.frames.length - 1) {

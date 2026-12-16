@@ -269,7 +269,9 @@ export class App {
     this.markDirty();
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.1);
+      // rAF-Zeitstempel = Beginn des Bildes, kann vor dem ersten
+      // performance.now() liegen -> nie negativ (sonst Jahr < Start)
+      const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
       last = now;
       if (this.exporting) {
         requestAnimationFrame(loop);

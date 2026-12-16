@@ -123,6 +123,12 @@
       left: 14px; bottom: 84px; width: 620px; padding: 9px 11px 8px;
       user-select: none;
     }
+    /* Schmalere Fenster: Verlaufsdiagramm (unten links) würde die
+       mittige Jahreszahl über der Zeitleiste verdecken -> darüber
+       schieben (Zeitleiste 76 px + Jahreszahl 60 px + Abstand) */
+    @media (max-width: 1460px) {
+      #worldchart { bottom: 150px; }
+    }
     #worldchart .wc-title {
       font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em;
       color: var(--muted); font-weight: 600; margin-bottom: 6px;
