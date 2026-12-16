@@ -18,9 +18,10 @@
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
       background: var(--bg); color: var(--text);
-      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      font-family: "Jost Variable", "Jost", system-ui, sans-serif;
       font-size: 14px;
     }
+    button, select, input { font-family: inherit; }
     #app { position: fixed; inset: 0; }
     #app canvas { display: block; }
 
@@ -89,6 +90,9 @@
     }
     #legend .range span:last-child { text-align: right; }
     #legend .caption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    #heightLegend { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 6px; }
+    #heightLegend .hl-title { color: var(--text); font-size: 13px; margin: 0 0 4px; }
+    #legend #heightKey { height: auto; border-radius: 0; }
 
     #timeline {
       bottom: 14px; left: 50%; transform: translateX(-50%);
@@ -199,14 +203,12 @@
     <div class="group" id="runGroup">
       <label>Kartogramm-Lauf</label>
       <select id="runSelect" title="Exportierte Version des Solvers">
-        <option value="current">Aktuell (mit Reparaturen)</option>
         <option value="owid">OWID 1965–2025 (UN-Bevölkerung, Energy Institute)</option>
         <option value="merged">Kombiniert 1820–2025 (Malanima, ab 1965 OWID)</option>
         <option value="merged_europe">Europa 1820–2025 (kombiniert, mit Russland)</option>
         <option value="merged_europe_norus">Europa 1820–2025 (kombiniert, ohne Russland)</option>
         <option value="merged_europe_1920">Europa 1920–2025 (kombiniert, mit Russland)</option>
         <option value="merged_europe_norus_1920">Europa 1920–2025 (kombiniert, ohne Russland)</option>
-        <option value="legacy">Original (Commit, 16 h)</option>
       </select>
     </div>
     <div class="group" id="variantGroup">
@@ -274,6 +276,11 @@
       <div class="range"><span id="legendMin"></span><span id="legendMid"></span><span id="legendMax"></span></div>
       <div class="caption" id="legendCaption"></div>
       <div class="caption" id="legendArea" style="color: var(--accent-warm)"></div>
+      <div id="heightLegend" style="display:none">
+        <div class="caption hl-title" id="heightTitle"></div>
+        <canvas id="heightKey"></canvas>
+        <div class="caption" id="heightNote"></div>
+      </div>
     </div>
     <div class="group" id="exportGroup">
       <label>Animation (PNG-Frames, 16:9)</label>

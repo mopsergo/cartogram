@@ -15,6 +15,56 @@ export interface LegendInfo {
   mid: string;
   max: string;
   ramp?: Rgb[];
+  /** Höhenlegende (2.5D/Globus mit Höhe), sonst fehlt sie */
+  height?: HeightKeyInfo;
+}
+
+/** Höhenlegende: Kennzahl, Beispielblöcke (t = Anteil der größten
+ *  Blockhöhe) mit Werten, Skalenhinweis */
+export interface HeightKeyInfo {
+  title: string;
+  note: string;
+  ticks: { t: number; label: string }[];
+}
+
+/** Beispielblöcke der Höhenlegende zeichnen (App-Legende und Export
+ *  teilen sich die Darstellung). Neutrale Grautöne: die Farbe der
+ *  Länder steht für eine andere Kennzahl. Gibt die belegte Höhe
+ *  zurück. */
+export function drawHeightKey(ctx: CanvasRenderingContext2D, x: number,
+                              y: number, w: number, s: number,
+                              font: string,
+                              ticks: { t: number; label: string }[]): number {
+  const barW = 34 * s, dx = 12 * s, dy = 8 * s, maxH = 46 * s;
+  const labelSize = 20 * s;
+  const y0 = y + dy + maxH;
+  const n = ticks.length;
+  ctx.save();
+  ticks.forEach(({ t, label }, i) => {
+    const cx = x + (i + 0.5) * (w / n);
+    const l = cx - barW / 2, r = cx + barW / 2;
+    const top = y0 - Math.max(0, Math.min(1, t)) * maxH;
+    // Seite (rechts), Front, Deckel
+    ctx.fillStyle = "#3e4a5a";
+    ctx.beginPath();
+    ctx.moveTo(r, top); ctx.lineTo(r + dx, top - dy);
+    ctx.lineTo(r + dx, y0 - dy); ctx.lineTo(r, y0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#5d6b7e";
+    ctx.fillRect(l, top, barW, y0 - top);
+    ctx.fillStyle = "#a9b4c2";
+    ctx.beginPath();
+    ctx.moveTo(l, top); ctx.lineTo(r, top);
+    ctx.lineTo(r + dx, top - dy); ctx.lineTo(l + dx, top - dy);
+    ctx.closePath(); ctx.fill();
+    ctx.font = `400 ${labelSize}px ${font}`;
+    ctx.fillStyle = MUTED;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(label, cx + dx / 2, y0 + 6 * s);
+  });
+  ctx.restore();
+  return dy + maxH + 6 * s + labelSize * 1.3;
 }
 
 /** Welt-Verlaufsdiagramm: Kurven je Keyframe-Jahr + Werte am Jahr */
@@ -86,8 +136,13 @@ export class FrameOverlay {
     const w = 640 * s, pad = 22 * s;
     const barH = 26 * s;
     const titleSize = 28 * s, smallSize = 23 * s;
+    // Höhenteil: Trennlinie, Titel, Blöcke (links) + Hinweis (rechts)
+    const hk = info.height;
+    const keyW = 300 * s;
+    const keyH = hk ? drawHeightKeyHeight(s) : 0;
+    const hPart = hk ? 18 * s + titleSize * 1.3 + 8 * s + keyH : 0;
     const h = pad + titleSize * 1.3 + 8 * s + barH + 6 * s
-      + smallSize * 1.3 + 4 * s + smallSize * 1.3 + pad;
+      + smallSize * 1.3 + 4 * s + smallSize * 1.3 + hPart + pad;
     const x = this.width - this.margin - w;
     const y = this.height - this.margin - h;
     this.panel(x, y, w, h);
@@ -121,6 +176,32 @@ export class FrameOverlay {
     ctx.textAlign = "left";
     cy += smallSize * 1.3 + 4 * s;
     ctx.fillText(info.note, bx, cy, bw);
+    cy += smallSize * 1.3;
+
+    if (hk) {
+      cy += 8 * s;
+      ctx.strokeStyle = BORDER;
+      ctx.lineWidth = Math.max(1, 1.5 * s);
+      ctx.beginPath();
+      ctx.moveTo(bx, cy); ctx.lineTo(bx + bw, cy);
+      ctx.stroke();
+      cy += 10 * s;
+      ctx.fillStyle = TEXT;
+      ctx.font = `600 ${titleSize}px ${this.font}`;
+      ctx.fillText(hk.title, bx, cy, bw);
+      cy += titleSize * 1.3 + 8 * s;
+      drawHeightKey(ctx, bx, cy, keyW, s, this.font, hk.ticks);
+      // Hinweis rechts neben den Blöcken, vertikal mittig, umbrochen
+      ctx.font = `400 ${smallSize}px ${this.font}`;
+      ctx.fillStyle = MUTED;
+      const lines = hk.note.split(" · ");
+      const lh = smallSize * 1.3;
+      let ly = cy + (keyH - lines.length * lh) / 2;
+      for (const line of lines) {
+        ctx.fillText(line, bx + keyW + 16 * s, ly, bw - keyW - 16 * s);
+        ly += lh;
+      }
+    }
     ctx.restore();
   }
 
@@ -220,4 +301,9 @@ function cssColor(c: string): string {
   if (!m) return c;
   return getComputedStyle(document.documentElement)
     .getPropertyValue(m[1]).trim() || TEXT;
+}
+
+/** Höhe, die drawHeightKey belegt (ohne zu zeichnen) */
+export function drawHeightKeyHeight(s: number): number {
+  return 8 * s + 46 * s + 6 * s + 20 * s * 1.3;
 }

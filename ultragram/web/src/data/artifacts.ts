@@ -1,9 +1,8 @@
 /** Laden und Dekodieren der Export-Artefakte (Plan §6).
  *
- * Zwei „Läufe" (runs) mit jeweils eigenem Mesh:
- *   - current: cartogram/v1 (Reparatur-Lauf) – mit zusätzlichen
- *     Flächen-Varianten v2 (Gesamtenergie) und v3 (Energie pro Kopf);
- *     gleiche Topologie, nur positions.f32 unterscheidet sich.
+ * „Läufe" (runs) mit jeweils eigenem Mesh, je mit Flächen-Varianten
+ * v1 (Bevölkerung), v2 (Gesamtenergie), v3 (Energie pro Kopf); gleiche
+ * Topologie, nur positions.f32 unterscheidet sich:
  *   - owid:    cartogram/owid/v1 (+ v2/v3) – eigener Datensatz 1965–2025
  *     (OWID: UN-Bevölkerung, Primärenergie pro Kopf), Pipeline-Profil
  *     --dataset owid; gleiche Topologie wie current, eigene Frames.
@@ -12,12 +11,12 @@
  *   - merged_europe / merged_europe_norus: cartogram/merged_europe[_norus]
  *     (+ v2/v3) – derselbe Datensatz, eigene Kartogramme nur für Europa
  *     mit bzw. ohne Russland (manifest.region; eigener Mesh).
- *   - legacy:  cartogram/v0 – der Originalzustand aus dem Git-Commit
- *     („ursprüngliche Projektion", nur Bevölkerungs-Variante).
+ * Die früheren Läufe „Aktuell" (cartogram/v1–v3, nur Malanima) und
+ * „Original" (cartogram/v0) sind aus der App entfernt.
  *
  * Gewählt via URL:
- *   ?run=current|owid|merged|merged_europe|merged_europe_norus
- *        |merged_europe_1920|merged_europe_norus_1920|legacy
+ *   ?run=owid|merged|merged_europe|merged_europe_norus
+ *        |merged_europe_1920|merged_europe_norus_1920
  *   (ohne run: merged)
  *   &variant=population|energy|percapita
  */
@@ -27,25 +26,21 @@ import {
 
 const BASE = import.meta.env.BASE_URL ?? "/";
 
-export type RunId = "current" | "owid" | "merged" | "merged_europe"
-  | "merged_europe_norus" | "merged_europe_1920" | "merged_europe_norus_1920"
-  | "legacy";
+export type RunId = "owid" | "merged" | "merged_europe"
+  | "merged_europe_norus" | "merged_europe_1920" | "merged_europe_norus_1920";
 export type VariantId = "population" | "energy" | "percapita";
 
 /** run -> Basisordner, Variante -> Unterordner (Export-VARIANT_DIRS) */
 const RUN_DIRS: Record<RunId, string> = {
-  current: "cartogram/v1",
   owid: "cartogram/owid/v1",
   merged: "cartogram/merged/v1",
   merged_europe: "cartogram/merged_europe/v1",
   merged_europe_norus: "cartogram/merged_europe_norus/v1",
   merged_europe_1920: "cartogram/merged_europe_1920/v1",
   merged_europe_norus_1920: "cartogram/merged_europe_norus_1920/v1",
-  legacy: "cartogram/v0",
 };
-/** Basisordner der Flächen-Varianten je Lauf (legacy: keine) */
+/** Basisordner der Flächen-Varianten je Lauf */
 const VARIANT_BASES: Partial<Record<RunId, string>> = {
-  current: "cartogram",
   owid: "cartogram/owid",
   merged: "cartogram/merged",
   merged_europe: "cartogram/merged_europe",
@@ -174,7 +169,7 @@ async function loadRun(run: RunId): Promise<Artifacts> {
     (performance.now() - t0).toFixed(0), "ms");
 
   // Dreieck -> Ring + Ländernamen (optional: nur neuere Exporte mit
-  // Restliche-Welt-Ländern; legacy/v0 und ältere Läufe fallen auf
+  // Restliche-Welt-Ländern; ältere Läufe fallen auf
   // den Entitätsnamen zurück)
   let triangleRing: Uint32Array | undefined;
   let ringNames: (string | null)[] | undefined;
@@ -232,14 +227,14 @@ export interface LoadedApp {
   run: RunId;
   variant: VariantId;
   /** Verfügbare Flächen-Varianten (v2/v3 erst nach solve+export
-   *  vorhanden). legacy: nur population. */
+   *  vorhanden). */
   variantsAvailable: VariantId[];
 }
 
 /** App-Start: Lauf + Variante laden (URL-Parameter). */
 export async function loadArtifacts(): Promise<LoadedApp> {
   const run = parseRun();
-  const variant = run === "legacy" ? "population" : parseVariant();
+  const variant = parseVariant();
   const art = await loadRun(run);
 
   let variantsAvailable: VariantId[] = ["population"];

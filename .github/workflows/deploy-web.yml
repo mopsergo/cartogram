@@ -2,7 +2,7 @@
 #
 # Ablauf bei jedem Push auf `main`:
 #   1. Checkout (inklusive der eingecheckten Kartogramm-Artefakte
-#      ultragram/web/public/cartogram/v0..v3 – die Pipeline läuft
+#      ultragram/web/public/cartogram/<lauf>/v1..v3 – die Pipeline läuft
 #      bewusst NICHT im CI, siehe PIPELINE.md)
 #   2. Prüfen, dass die Artefakte vorhanden sind (klare Fehlermeldung,
 #      falls vor dem Push vergessen wurde zu exportieren)
@@ -44,8 +44,8 @@ jobs:
 
       - name: Kartogramm-Artefakte prüfen
         run: |
-          test -f ultragram/web/public/cartogram/v1/positions.f32 || {
-            echo "::error::Kartogramm-Artefakte fehlen (v1/positions.f32)."
+          test -f ultragram/web/public/cartogram/merged/v1/positions.f32 || {
+            echo "::error::Kartogramm-Artefakte fehlen (merged/v1/positions.f32)."
             echo "::error::Zuerst lokal ausführen und committen:"
             echo "::error::  cd ultragram/cartogram-pipeline"
             echo "::error::  PYTHONPATH=src python3 -m worldcarto.cli export"
