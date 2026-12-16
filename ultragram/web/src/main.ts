@@ -4,6 +4,8 @@
  * &year=<Jahr im Bereich des Laufs> – Lauf/Variante bestimmen den geladenen Export,
  * year setzt die Startposition der Zeitleiste.
  */
+// Schrift Jost (variabel, lokal gebündelt – keine Anfrage an Google)
+import "@fontsource-variable/jost";
 import { loadArtifacts } from "./data/artifacts";
 import { App } from "./app";
 import { wireFrameExport } from "./ui/frameExport";

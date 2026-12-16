@@ -1,7 +1,7 @@
 /**
  * Farbskalen und Normalisierung (Plan §8).
  *
- * Farbe: per_capita_energy_consumption (Standard), Farbskala Turbo
+ * Farbe: per_capita_energy_consumption (Standard), Farbskala Wald-Turbo
  * (Plasma wie im Bassogram-Prototyp wählbar), umschaltbar auf weitere
  * Farbskalen und Transformationen. Die Legende zeigt die tatsächlichen
  * Einheiten.
@@ -45,13 +45,17 @@ export const COLORMAPS: Record<string, { label: string; stops: Rgb[] }> = {
     [48, 18, 59], [68, 84, 195], [68, 143, 254], [32, 199, 223],
     [42, 239, 161], [125, 255, 86], [193, 243, 52], [241, 203, 58],
     [254, 144, 41], [234, 78, 13], [190, 33, 2], [122, 4, 3]] },
+  waldturbo: { label: "Wald-Turbo (Grün–Gelb–Rot)", stops: [
+    [14, 48, 28], [20, 78, 40], [28, 110, 52], [40, 145, 62],
+    [72, 182, 70], [125, 214, 72], [193, 238, 60], [241, 203, 58],
+    [254, 144, 41], [234, 78, 13], [190, 33, 2], [122, 4, 3]] },
   greys: { label: "Graustufen", stops: [
     [255, 255, 255], [244, 244, 244], [230, 230, 230], [212, 212, 212],
     [191, 191, 191], [164, 164, 164], [137, 137, 137], [112, 112, 112],
     [87, 87, 87], [57, 57, 57], [27, 27, 27], [0, 0, 0]] },
 };
 
-export const DEFAULT_COLORMAP = "turbo";
+export const DEFAULT_COLORMAP = "waldturbo";
 
 /** Aktive Rampe (für Legende, PNG-Export und rampColor) */
 let ramp: Rgb[] = COLORMAPS[DEFAULT_COLORMAP].stops;

@@ -24,8 +24,9 @@ const LINE_TOP_EPS = 5e-4;
  *  Zeichnung nutzt -Weltbreite × GHOST_Z. */
 const GHOST_Z = 8e-4;
 /** Kamera-Neigung: Blickwinkel über dem Horizont (90° = senkrecht von
- *  oben). 50° = Polarwinkel 40° zur Senkrechten. */
+ *  oben). 50° = Polarwinkel 40° zur Senkrechten. Europa-Läufe: 60°. */
 const TILT_ELEVATION_DEG = 50;
+const TILT_ELEVATION_DEG_EUROPE = 60;
 /** Bildbereich (NDC, −1…1), in den die Karte eingepasst wird: fast
  *  ganze Breite; unten Platz für Jahreszahl, Verlaufsdiagramm und
  *  Legende, oben nur ein schmaler Rand. */
@@ -373,7 +374,9 @@ export class ExtrudedCartogram {
    * (Bounding-Box, inkl. FIT_HEIGHT) das Bild möglichst ganz füllt.
    */
   private fitCamera(): void {
-    const phi = (90 - TILT_ELEVATION_DEG) * Math.PI / 180;
+    const tilt = (this.art.manifest.region?.id ?? "").startsWith("europe")
+      ? TILT_ELEVATION_DEG_EUROPE : TILT_ELEVATION_DEG;
+    const phi = (90 - tilt) * Math.PI / 180;
     const W = this.worldWidth;
     const zt = FIT_HEIGHT * W;
     // Konvexe Hülle der echten Umrisse statt Bounding-Box: die Ecken

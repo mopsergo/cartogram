@@ -424,10 +424,11 @@ export class App {
     // Per-year mode: normalize against year max/min (excluding missing/zero values)
     let yearMax = 0;
     let yearMin = Infinity;
+    let topEntity = -1;
     for (let e = 0; e < nE; e++) {
       const v = this.interpValues[e * 4 + this.heightMetric];
       if (Number.isFinite(v) && v > 0) {
-        if (v > yearMax) yearMax = v;
+        if (v > yearMax) { yearMax = v; topEntity = e; }
         if (v < yearMin) yearMin = v;
       }
     }
@@ -458,6 +459,20 @@ export class App {
         : this.heightTransform === "square" ? x * x : x;
       this.heights[e] = t * maxFrac * this.worldWidth;
     }
+
+    // Höhenlegende: Wert für flach (lo) und für den höchsten Block (hi)
+    const global = this.heightNormalization === "global";
+    this.legend.updateHeight(
+      this.heightEnabled && this.mode !== "flat" && topEntity >= 0
+        ? {
+          component: this.heightMetric,
+          lo: global ? effectiveGlobalMin : effectiveYearMin,
+          hi: global ? globalMax : yearMax,
+          transform: this.heightTransform,
+          perYear: !global,
+          topName: art.entities[topEntity].display_name,
+        }
+        : null);
 
     const update: FrameUpdate = {
       vertexXY: this.vertexXY,
@@ -810,8 +825,6 @@ export class App {
     // Zielfläche – Positionssatz ggf. nachladen und weich morphen
     const variantSelect = document.getElementById("variantSelect") as
       HTMLSelectElement;
-    document.getElementById("variantGroup")!.style.display =
-      this.run !== "legacy" ? "flex" : "none";
     for (const opt of Array.from(variantSelect.options)) {
       const v = opt.value as VariantId;
       const avail = this.variantsAvailable.includes(v);
@@ -832,8 +845,7 @@ export class App {
     runSelect.addEventListener("change", () => {
       const p = new URLSearchParams();
       p.set("run", runSelect.value);
-      if (this.variant !== "population"
-          && runSelect.value !== "legacy") {
+      if (this.variant !== "population") {
         p.set("variant", this.variant);
       }
       p.set("year", String(Math.round(this.timeline.displayYear)));
@@ -1156,7 +1168,7 @@ export class App {
   }
 
   /** Flächen-Variante wechseln (Positionssatz morphen, URL aktuell
-   *  halten). Nicht für run=legacy (nur Bevölkerung). */
+   *  halten). */
   private async setVariant(variant: VariantId): Promise<void> {
     if (variant === this.variant
         || !this.variantsAvailable.includes(variant)) return;
@@ -1186,9 +1198,7 @@ export class App {
 
   /** Flächengrundlage in Titel + Legende anzeigen. */
   private updateAreaLabel(): void {
-    const label = this.run === "legacy"
-      ? "Bevölkerungsanteil (Original-Lauf)"
-      : VARIANT_LABELS[this.variant];
+    const label = VARIANT_LABELS[this.variant];
     const el = document.getElementById("areaLabel");
     if (el) el.textContent = label;
     const cap = document.getElementById("legendArea");
@@ -1249,14 +1259,13 @@ export class App {
   /** Kurzbeschreibung der aktuellen Darstellung für Export-Namen
    *  (Ordner/ZIP eines Frame-Satzes): Lauf, Fläche, Farbe + Skala,
    *  Farbskala, Höhe + Skala + Normierung. Nur ASCII, z. B.
-   *  merged_flaeche-bevoelkerung_farbe-prokopf-linear-jahr_turbo_hoehe-anteil-linear-jahr */
+   *  merged_flaeche-bevoelkerung_farbe-prokopf-linear-jahr_waldturbo_hoehe-anteil-linear-jahr */
   exportDescriptor(): string {
     const metricKeys = ["bevoelkerung", "anteil", "energie", "prokopf"];
     const variantKeys: Record<VariantId, string> = {
       population: "bevoelkerung", energy: "energie", percapita: "prokopf",
     };
-    const area = this.run === "legacy"
-      ? "bevoelkerung" : variantKeys[this.variant];
+    const area = variantKeys[this.variant];
     // Höhen wirken nur in 2.5D und auf dem Globus
     const height = !this.heightEnabled || this.mode === "flat"
       ? "keine"
@@ -1303,6 +1312,9 @@ export class App {
     out.width = width;
     out.height = height;
     const ctx = out.getContext("2d")!;
+    // Schrift für die Overlays sicher geladen (Canvas wartet nicht)
+    await Promise.all(["400", "600", "700"].map((w) =>
+      document.fonts.load(`${w} 32px "Jost Variable"`))).catch(() => {});
     const overlay = new FrameOverlay(ctx, width, height);
     let done = 0;
     try {
